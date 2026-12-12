@@ -47,14 +47,31 @@ collecte a été construite d'abord, et solidement, avant toute analyse.
 | Étape | État |
 |---|---|
 | Catalogue des sources (70 flux déclarés, 51 actifs) | fait |
-| Collecte, déduplication, stockage | fait |
-| Tests (31, sans réseau) | fait |
-| Automatisation GitHub Actions | fait |
-| Rapport de santé des flux | fait |
+| Collecte, déduplication, stockage | fait, en production |
+| Tests (32, sans réseau) | fait |
+| Automatisation GitHub Actions | fait, 4 passages par jour |
+| Rapport de santé des flux, avec mesure de fraîcheur | fait |
 | Embeddings et découverte de thèmes | à venir |
 | Classification par rubrique | à venir |
 | Recherche sémantique | à venir |
 | Tableau de bord public | à venir |
+
+## Premiers chiffres
+
+Première collecte, le 12 décembre 2026 : **1 035 observations brutes →
+365 articles distincts**, soit **65 % de doublons retirés**. Ces doublons ne
+sont pas du bruit : ce sont les flux par rubrique, et ils apportent les
+étiquettes de catégorie (voir plus bas).
+
+Sept jours couverts d'emblée, une soixantaine d'articles par jour, sept
+rédactions représentées. Aucune date estimée : tous les flux actifs datent
+leurs entrées. Extrait médian : 396 caractères — la troncature mord donc bien,
+ce qui confirme que plusieurs flux publient l'article entier.
+
+Et un enseignement du premier contrôle de santé : **les 70 flux répondent,
+mais dix flux suivis n'avaient rien publié depuis plus de 60 jours**, dont un
+depuis dix mois. Répondre et publier sont deux choses différentes ; le rapport
+mesure désormais les deux.
 
 ## Comment c'est construit
 
@@ -98,12 +115,19 @@ différemment selon le flux, et deux articles distincts peuvent s'appeler
 mise en forme canonique retire les paramètres de campagne, l'ancre et le
 slash final, et trie ce qui reste.
 
-Un piège y est désamorcé par un test : Madagascar Tribune tourne sous SPIP, où
-l'identifiant de l'article est un paramètre **sans valeur**
-(`spip.php?article12345`). La façon naturelle d'écrire le nettoyage jette les
-paramètres vides — et réduit alors toutes les URL du journal à `spip.php`,
-donc à une seule clé, fusionnant tous ses articles en un. C'était un vrai bug,
-attrapé par `test_normalize_url_keeps_spip_identifier`.
+Un piège y est désamorcé par un test : SPIP, le moteur de Madagascar Tribune,
+peut servir un article sous la forme `spip.php?article12345`, où l'identifiant
+est un paramètre **sans valeur**. La façon naturelle d'écrire le nettoyage en
+Python jette les paramètres vides — et réduirait alors toutes les URL du
+journal à `spip.php`, donc à une seule clé, fusionnant tous ses articles en
+un.
+
+La première collecte a nuancé l'histoire : Madagascar Tribune publie en fait
+des URL réécrites, donc le défaut ne se serait pas déclenché sur ce site tel
+qu'il est configuré aujourd'hui. La règle est maintenue — SPIP sert les deux
+formes selon sa configuration, et conserver ces paramètres ne coûte rien —
+mais c'est un garde-fou, pas une catastrophe évitée de justesse. Voir
+`docs/DECISIONS.md`, D-02.
 
 **2. Les flux par rubrique ne sont pas une redondance : ils sont les
 étiquettes.** Suivre à la fois le flux général et les onze rubriques de Midi

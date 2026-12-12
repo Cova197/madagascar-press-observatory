@@ -50,20 +50,30 @@ préférable au risque inverse.
 **Question.** Faut-il jeter les paramètres d'URL sans valeur lors de la mise
 en forme canonique ?
 
-**Décision : non, jamais.** Madagascar Tribune tourne sous SPIP, où
-l'identifiant de l'article est un paramètre **sans valeur** :
-`spip.php?article12345`. Les jeter réduit toutes les URL du journal à
-`spip.php`, donc à une seule clé : **tous les articles du journal
-fusionneraient en un seul**.
+**Décision : non, jamais.** SPIP, le moteur de Madagascar Tribune, peut servir
+un article sous la forme `spip.php?article12345`, où l'identifiant est un
+paramètre **sans valeur**. Jeter les paramètres vides réduit alors toutes les
+URL du site à `spip.php`, donc à une seule clé : **tous les articles du
+journal fusionneraient en un seul**.
 
 **Pourquoi c'est noté ici.** La façon la plus naturelle d'écrire ce nettoyage
 en Python — `parse_qsl(query)`, dont le défaut est `keep_blank_values=False`
-— produit exactement ce bug. Il a été écrit, puis attrapé par un test. Sans
-ce test, l'observatoire aurait affiché un article par jour pour Madagascar
-Tribune, un chiffre absurde mais pas assez absurde pour sauter aux yeux dans
-un tableau de bord.
+— produit exactement ce comportement. Il a été écrit, puis attrapé par un
+test avant la mise en ligne.
 
-Le test qui garde cette porte fermée :
+**Ce que la première collecte a appris, et qui nuance ce qui précède.** Sur
+les données réelles, Madagascar Tribune publie dans ses flux des URL
+réécrites (`/Titre-de-l-article.html`), pas la forme à paramètre. Le défaut
+ne se serait donc **pas** manifesté sur ce site tel qu'il est configuré
+aujourd'hui : 13 articles collectés, 13 identifiants distincts.
+
+La règle est maintenue malgré cela, pour trois raisons : SPIP sert les deux
+formes selon sa configuration et celle-ci peut changer sans préavis ; d'autres
+moteurs mettent aussi l'identifiant dans un paramètre vide ; et le coût de
+conserver ces paramètres est nul. Mais il faut dire les choses comme elles
+sont — c'est un garde-fou, pas une catastrophe évitée de justesse.
+
+Le test qui garde la porte fermée :
 `tests/test_pipeline.py::test_normalize_url_keeps_spip_identifier`.
 
 ---
