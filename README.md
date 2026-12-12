@@ -1,0 +1,186 @@
+# Observatoire de la presse malgache
+
+**What this is.** A self-running observatory of the Malagasy press. It reads
+51 RSS/Atom feeds from 14 outlets four times a day, deduplicates articles
+across general and section feeds, and stores them as an immutable raw log plus
+a derived Parquet table. Everything runs on GitHub Actions — no server, no
+machine to keep awake. Natural-language processing (topic discovery,
+classification, semantic search) builds on this base. Code and documentation
+are in French, matching the language of the press it observes.
+
+---
+
+## Ce que c'est
+
+Un observatoire de la presse malgache qui fonctionne tout seul.
+
+Quatre fois par jour, il interroge **51 flux RSS et Atom** publiés par
+**14 rédactions** : les quatre grands quotidiens d'Antananarivo
+(L'Express de Madagascar, Midi Madagasikara, Newsmada, Madagascar Tribune),
+neuf médias étrangers qui ont une rubrique Madagascar, et un blog d'analyse.
+Dix-neuf autres flux sont déclarés mais en sommeil — vidéo, podcast, agenda,
+agrégateurs — hors du périmètre de la presse écrite tout en restant
+documentés. Il reconnaît qu'un article vu dans le flux
+« politique » et dans le flux général est le même article, le stocke une seule
+fois, et garde la trace de tous les chemins par lesquels il est passé.
+
+Rien ne tourne sur un ordinateur : tout se passe sur GitHub Actions. Le dépôt
+est à la fois le code, la base de données et le journal de bord.
+
+## Pourquoi
+
+Il n'existe pas, à ma connaissance, de série temporelle ouverte de ce que la
+presse malgache publie. Cet observatoire en construit une, jour après jour, et
+permet de poser des questions auxquelles on ne peut pas répondre autrement :
+
+- quels sujets occupent la presse, et pendant combien de temps ;
+- quels sujets un seul journal traite, et lesquels sont traités par tous ;
+- comment un même événement est raconté à Antananarivo et à Paris ;
+- à quel rythme chaque rédaction publie, et sur quoi.
+
+La valeur de ce projet croît avec le temps : plus il tourne, plus la série est
+longue, et plus les questions deviennent intéressantes. C'est pourquoi la
+collecte a été construite d'abord, et solidement, avant toute analyse.
+
+## Où ça en est
+
+| Étape | État |
+|---|---|
+| Catalogue des sources (70 flux déclarés, 51 actifs) | fait |
+| Collecte, déduplication, stockage | fait |
+| Tests (31, sans réseau) | fait |
+| Automatisation GitHub Actions | fait |
+| Rapport de santé des flux | fait |
+| Embeddings et découverte de thèmes | à venir |
+| Classification par rubrique | à venir |
+| Recherche sémantique | à venir |
+| Tableau de bord public | à venir |
+
+## Comment c'est construit
+
+```
+     14 rédactions, 51 flux RSS/Atom actifs
+                  │
+                  ▼
+     src/collect.py          4 passages par jour
+     — un appel à la fois par domaine
+     — ETag / If-Modified-Since : rien n'est retéléchargé
+                  │
+                  ▼
+     data/raw/AAAA-MM-JJ.jsonl          BRUT, IMMUABLE
+     une ligne par observation, jamais réécrite
+                  │
+                  ▼
+     src/consolidate.py      fusion par URL canonique
+                  │
+                  ▼
+     data/articles/AAAA-MM-JJ.parquet   DÉRIVÉ, JETABLE
+     un article par ligne, un fichier par jour de publication
+```
+
+Le brut est la source de vérité ; la table Parquet n'en est qu'une vue. On
+peut la supprimer entièrement et la reconstruire :
+
+```bash
+python src/consolidate.py --all
+```
+
+Cette propriété n'est pas théorique : elle permet de corriger une règle de
+fusion six mois plus tard et de reconstruire l'historique entier avec la
+nouvelle règle, ce qu'un stockage qui écrase au fil de l'eau interdit.
+
+## Les trois décisions qui tiennent tout le reste
+
+**1. La clé d'identité d'un article est son URL canonique, jamais son titre.**
+Les titres bougent : ils sont corrigés après publication, tronqués
+différemment selon le flux, et deux articles distincts peuvent s'appeler
+« Éditorial ». L'URL, elle, est stable chez les quatorze rédactions suivies. La
+mise en forme canonique retire les paramètres de campagne, l'ancre et le
+slash final, et trie ce qui reste.
+
+Un piège y est désamorcé par un test : Madagascar Tribune tourne sous SPIP, où
+l'identifiant de l'article est un paramètre **sans valeur**
+(`spip.php?article12345`). La façon naturelle d'écrire le nettoyage jette les
+paramètres vides — et réduit alors toutes les URL du journal à `spip.php`,
+donc à une seule clé, fusionnant tous ses articles en un. C'était un vrai bug,
+attrapé par `test_normalize_url_keeps_spip_identifier`.
+
+**2. Les flux par rubrique ne sont pas une redondance : ils sont les
+étiquettes.** Suivre à la fois le flux général et les onze rubriques de Midi
+Madagasikara semble produire du doublon. En réalité, la fusion garde l'union
+des rubriques rencontrées, donc chaque article porte la catégorie que le
+journal lui a donnée lui-même. C'est un jeu d'entraînement annoté, gratuit,
+qui s'agrandit tout seul — là où un classifieur monté sans ces flux devrait
+se contenter d'étiquetage à zéro exemple ou d'annotation manuelle.
+
+**3. Les dates sont stockées en UTC mais comptées en jours malgaches.**
+Madagascar est à UTC+3. Un article publié à 22 h à Antananarivo tombe le même
+jour UTC ; un article publié à 1 h du matin appartient au jour UTC précédent.
+Compter par jour UTC décalerait chaque journée de trois heures et fausserait
+toute comparaison quotidienne — l'erreur passerait inaperçue tout en biaisant
+chaque série.
+
+## Ce qui n'est pas conservé, et pourquoi
+
+Certains flux WordPress publient **l'article entier** dans leur balise
+`<description>`. Le conserver reviendrait à republier un journal dans un dépôt
+public.
+
+Sont donc gardés : le titre, un extrait de 400 caractères, l'URL, la date et
+les catégories annoncées — c'est-à-dire ce que l'éditeur publie lui-même pour
+être repris. L'extrait suffit à l'analyse thématique, aux embeddings et à
+l'affichage. Chaque article renvoie à son original, et c'est le lien qui est
+mis en avant.
+
+Le projet s'annonce aussi auprès des serveurs qu'il interroge : l'en-tête
+`User-Agent` porte le nom du projet et l'adresse de ce dépôt, pour qu'un
+administrateur qui voit passer ce trafic sache qui le produit et comment le
+faire cesser.
+
+## Utilisation
+
+```bash
+pip install -r requirements.txt
+
+python src/check_sources.py        # quels flux répondent, et ce qu'ils contiennent
+python src/collect.py              # un passage de collecte
+python src/collect.py midi-politique lexpress-general   # un ou deux flux
+python src/consolidate.py          # brut → table, 7 derniers jours
+python src/consolidate.py --all    # reconstruction complète
+python -m pytest tests/ -v         # 31 tests, aucun accès réseau
+```
+
+Lire la table avec DuckDB, sans rien installer d'autre :
+
+```sql
+SELECT outlet, count(*) AS articles
+FROM 'data/articles/*.parquet'
+WHERE editorial AND day_mg >= '2026-12-01'
+GROUP BY outlet
+ORDER BY articles DESC;
+```
+
+## Organisation du dépôt
+
+```
+config/sources.yml        catalogue des 70 flux, avec le périmètre de chacun
+src/sources.py            lecture et validation du catalogue
+src/normalize.py          URL canoniques, nettoyage du texte, jours malgaches
+src/collect.py            interrogation des flux
+src/store.py              brut JSONL et table Parquet
+src/consolidate.py        brut → table
+src/check_sources.py      rapport de santé
+tests/                    31 tests, sur des flux d'exemple
+docs/DECISIONS.md         chaque choix de méthode, daté et motivé
+docs/sources_health.md    rapport de santé, réécrit chaque semaine
+data/raw/                 observations brutes, immuables
+data/articles/            table dédupliquée
+```
+
+## Licence
+
+Code sous licence MIT.
+
+Les données collectées restent la propriété de leurs éditeurs. Ce dépôt n'en
+conserve que les métadonnées et un extrait court, et renvoie à chaque article
+original. Toute réutilisation doit citer la source et le lien.

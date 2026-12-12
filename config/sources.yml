@@ -1,0 +1,627 @@
+# Catalogue des sources — Observatoire de la presse malgache
+#
+# Chaque entrée est un flux RSS ou Atom. Les champs :
+#   id        identifiant stable, utilisé comme clé partout ailleurs. Ne jamais
+#             le changer : il relie les articles déjà stockés à leur source.
+#   outlet    nom du média, tel qu'il s'écrit lui-même
+#   section   rubrique du média. "général" = flux principal, tous sujets.
+#   url       URL du flux
+#   kind      press        presse malgache
+#             international média étranger avec une rubrique Madagascar
+#             aggregator    agrégateur (republie d'autres sources)
+#             blog          blog individuel
+#             video         chaîne vidéo
+#             podcast       podcast
+#             agenda        agenda d'événements
+#             social        compte de réseau social
+#   lang      langue dominante (fr, mg, en)
+#   enabled   collecté ou non
+#   editorial true  = article de presse, entre dans l'analyse thématique
+#             false = annonce, nécrologie, appel d'offres, agenda : collecté
+#                     pour mémoire mais exclu des thèmes et du classement
+#
+# POURQUOI GARDER LES FLUX PAR RUBRIQUE EN PLUS DU FLUX GÉNÉRAL
+# Un même article arrive souvent deux fois : par le flux général et par le flux
+# de sa rubrique. La déduplication les fusionne, mais en gardant l'union des
+# rubriques rencontrées. Résultat : chaque article porte l'étiquette de
+# catégorie donnée par le journal lui-même, gratuitement et sans annotation
+# manuelle. C'est le jeu d'entraînement du classifieur. Les flux par rubrique
+# ne sont donc pas une redondance : ils sont la source des étiquettes.
+
+version: 1
+verified_against: "atlasflux.saynete.com, relevé du 2026-12-12 (vérifications datées du 2026-12-01)"
+
+sources:
+
+  # ───────────────────────── L'Express de Madagascar ─────────────────────────
+  # Site publié sous Blogger : les flux suivent le format /feeds/posts/default.
+  # Le flux général est demandé en RSS ; les flux par label répondent en Atom.
+  - id: lexpress-general
+    outlet: L'Express de Madagascar
+    section: général
+    url: "https://www.lexpress.mg/feeds/posts/default?alt=rss"
+    kind: press
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: lexpress-politique
+    outlet: L'Express de Madagascar
+    section: politique
+    url: "https://www.lexpress.mg/feeds/posts/default/-/Politique"
+    kind: press
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: lexpress-economie
+    outlet: L'Express de Madagascar
+    section: économie
+    url: "https://www.lexpress.mg/feeds/posts/default/-/%C3%89conomie"
+    kind: press
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: lexpress-societe
+    outlet: L'Express de Madagascar
+    section: société
+    url: "https://www.lexpress.mg/feeds/posts/default/-/Social"
+    kind: press
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: lexpress-faits-divers
+    outlet: L'Express de Madagascar
+    section: faits divers
+    url: "https://www.lexpress.mg/feeds/posts/default/-/Faits%20divers"
+    kind: press
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: lexpress-culture
+    outlet: L'Express de Madagascar
+    section: culture
+    url: "https://www.lexpress.mg/feeds/posts/default/-/Culture"
+    kind: press
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: lexpress-sport
+    outlet: L'Express de Madagascar
+    section: sport
+    url: "https://www.lexpress.mg/feeds/posts/default/-/Sport"
+    kind: press
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: lexpress-regions
+    outlet: L'Express de Madagascar
+    section: régions
+    url: "https://www.lexpress.mg/feeds/posts/default/-/R%C3%A9gions"
+    kind: press
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: lexpress-editorial
+    outlet: L'Express de Madagascar
+    section: éditorial
+    url: "https://www.lexpress.mg/feeds/posts/default/-/%C3%89ditorial"
+    kind: press
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: lexpress-chronique
+    outlet: L'Express de Madagascar
+    section: chronique
+    url: "https://www.lexpress.mg/feeds/posts/default/-/Chronique"
+    kind: press
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: lexpress-notes-du-passe
+    outlet: L'Express de Madagascar
+    section: notes du passé
+    url: "https://www.lexpress.mg/feeds/posts/default/-/Notes%20du%20pass%C3%A9"
+    kind: press
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: lexpress-bluesky
+    outlet: L'Express de Madagascar
+    section: compte Bluesky
+    url: "https://bsky.app/profile/did:plc:7emcg7zjmpye5z2yjwhtp4k3/rss"
+    kind: social
+    lang: fr
+    enabled: false
+    editorial: false
+
+  # ─────────────────────────── Madagascar Tribune ────────────────────────────
+  # Site publié sous SPIP : page=backend, filtrable par id_rubrique.
+  - id: tribune-general
+    outlet: Madagascar Tribune
+    section: général
+    url: "https://www.madagascar-tribune.com/spip.php?page=backend"
+    kind: press
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: tribune-politique
+    outlet: Madagascar Tribune
+    section: politique
+    url: "https://www.madagascar-tribune.com/spip.php?page=backend&id_rubrique=3"
+    kind: press
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: tribune-economie
+    outlet: Madagascar Tribune
+    section: économie
+    url: "https://www.madagascar-tribune.com/spip.php?page=backend&id_rubrique=5"
+    kind: press
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: tribune-editorial
+    outlet: Madagascar Tribune
+    section: éditorial
+    url: "https://www.madagascar-tribune.com/spip.php?page=backend&id_rubrique=2"
+    kind: press
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: tribune-libre
+    outlet: Madagascar Tribune
+    section: tribune libre
+    url: "https://www.madagascar-tribune.com/spip.php?page=backend&id_rubrique=29"
+    kind: press
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: tribune-crise-sociopolitique
+    outlet: Madagascar Tribune
+    section: crise socio-politique
+    url: "https://www.madagascar-tribune.com/spip.php?page=backend&id_rubrique=109"
+    kind: press
+    lang: fr
+    enabled: true
+    editorial: true
+
+  # ──────────────────────────── Midi Madagasikara ────────────────────────────
+  # Site publié sous WordPress : /feed/ et /category/<slug>/feed/.
+  - id: midi-general
+    outlet: Midi Madagasikara
+    section: général
+    url: "https://midi-madagasikara.mg/feed/"
+    kind: press
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: midi-politique
+    outlet: Midi Madagasikara
+    section: politique
+    url: "https://midi-madagasikara.mg/category/politique/feed/"
+    kind: press
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: midi-economie
+    outlet: Midi Madagasikara
+    section: économie
+    url: "https://midi-madagasikara.mg/category/economie/feed/"
+    kind: press
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: midi-societe
+    outlet: Midi Madagasikara
+    section: société
+    url: "https://midi-madagasikara.mg/category/societe/feed/"
+    kind: press
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: midi-faits-divers
+    outlet: Midi Madagasikara
+    section: faits divers
+    url: "https://midi-madagasikara.mg/category/faits-divers/feed/"
+    kind: press
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: midi-sports
+    outlet: Midi Madagasikara
+    section: sport
+    url: "https://midi-madagasikara.mg/category/sports/feed/"
+    kind: press
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: midi-monde
+    outlet: Midi Madagasikara
+    section: monde
+    url: "https://midi-madagasikara.mg/category/monde/feed/"
+    kind: press
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: midi-edito
+    outlet: Midi Madagasikara
+    section: éditorial
+    url: "https://midi-madagasikara.mg/category/edito/feed/"
+    kind: press
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: midi-a-lire
+    outlet: Midi Madagasikara
+    section: à lire
+    url: "https://midi-madagasikara.mg/category/a-lire/feed/"
+    kind: press
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: midi-necrologie
+    outlet: Midi Madagasikara
+    section: nécrologie
+    url: "https://midi-madagasikara.mg/category/necrologie/feed/"
+    kind: press
+    lang: fr
+    enabled: true
+    editorial: false
+  - id: midi-appels-offres
+    outlet: Midi Madagasikara
+    section: appels d'offres et recrutement
+    url: "https://midi-madagasikara.mg/category/appel-doffres-avis-de-recrutement/feed/"
+    kind: press
+    lang: fr
+    enabled: true
+    editorial: false
+
+  # ────────────────────────────────  Newsmada  ────────────────────────────────
+  # WordPress également. Pas de flux général repéré : seules les rubriques.
+  - id: newsmada-nouvelles
+    outlet: Newsmada
+    section: les nouvelles
+    url: "https://newsmada.com/category/les-nouvelles/feed/"
+    kind: press
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: newsmada-politique
+    outlet: Newsmada
+    section: politique
+    url: "https://newsmada.com/category/les-nouvelles/politique/feed/"
+    kind: press
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: newsmada-economie
+    outlet: Newsmada
+    section: économie
+    url: "https://newsmada.com/category/les-nouvelles/economie/feed/"
+    kind: press
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: newsmada-societe
+    outlet: Newsmada
+    section: société
+    url: "https://newsmada.com/category/les-nouvelles/societe/feed/"
+    kind: press
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: newsmada-faits-divers
+    outlet: Newsmada
+    section: faits divers
+    url: "https://newsmada.com/category/les-nouvelles/faits-divers/feed/"
+    kind: press
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: newsmada-regions
+    outlet: Newsmada
+    section: régions
+    url: "https://newsmada.com/category/les-nouvelles/regions/feed/"
+    kind: press
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: newsmada-culture
+    outlet: Newsmada
+    section: culture
+    url: "https://newsmada.com/category/les-nouvelles/culture/feed/"
+    kind: press
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: newsmada-sport
+    outlet: Newsmada
+    section: sport
+    url: "https://newsmada.com/category/les-nouvelles/sport-les-nouvelles/feed/"
+    kind: press
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: newsmada-editorial
+    outlet: Newsmada
+    section: éditorial
+    url: "https://newsmada.com/category/les-nouvelles/editorial/feed/"
+    kind: press
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: newsmada-chronique
+    outlet: Newsmada
+    section: chronique
+    url: "https://newsmada.com/category/les-nouvelles/chronique/feed/"
+    kind: press
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: newsmada-breve
+    outlet: Newsmada
+    section: brève
+    url: "https://newsmada.com/category/les-nouvelles/breve/feed/"
+    kind: press
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: newsmada-tir-en-lair
+    outlet: Newsmada
+    section: tir en l'air
+    url: "https://newsmada.com/category/les-nouvelles/tir-en-lair/feed/"
+    kind: press
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: newsmada-sante
+    outlet: Newsmada
+    section: santé et bien-être
+    url: "https://newsmada.com/category/le-guide-sante-bien-etre/feed/"
+    kind: press
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: newsmada-video
+    outlet: Newsmada
+    section: vidéo
+    url: "https://newsmada.com/category/video-2/feed/"
+    kind: video
+    lang: fr
+    enabled: false
+    editorial: false
+  - id: newsmada-video-investigation
+    outlet: Newsmada
+    section: vidéo — investigation
+    url: "https://newsmada.com/category/video-2/investigation/feed/"
+    kind: video
+    lang: fr
+    enabled: false
+    editorial: false
+  - id: newsmada-video-nouvelles
+    outlet: Newsmada
+    section: vidéo — les nouvelles
+    url: "https://newsmada.com/category/video-2/video-les-nouvelles/feed/"
+    kind: video
+    lang: fr
+    enabled: false
+    editorial: false
+  - id: newsmada-youtube
+    outlet: Newsmada
+    section: chaîne YouTube
+    url: "https://www.youtube.com/feeds/videos.xml?channel_id=UCKG642SNXmizqQNgxNMVU-A"
+    kind: video
+    lang: fr
+    enabled: false
+    editorial: false
+
+  # ───────────── Médias étrangers avec une rubrique Madagascar ──────────────
+  # Utiles pour deux choses : le regard extérieur, et la comparaison de
+  # couverture (un même événement traité ici et là-bas).
+  - id: rfi-madagascar
+    outlet: RFI
+    section: Madagascar
+    url: "https://www.rfi.fr/fr/tag/madagascar/rss"
+    kind: international
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: france24-madagascar
+    outlet: France 24
+    section: Madagascar
+    url: "https://www.france24.com/fr/tag/madagascar/rss"
+    kind: international
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: lemonde-madagascar
+    outlet: Le Monde
+    section: Madagascar
+    url: "https://www.lemonde.fr/madagascar/rss_full.xml"
+    kind: international
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: liberation-madagascar
+    outlet: Libération
+    section: Madagascar
+    url: "https://www.liberation.fr/arc/outboundfeeds/rss/tags_slug/madagascar/?outputType=xml"
+    kind: international
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: lacroix-madagascar
+    outlet: La Croix
+    section: Madagascar
+    url: "https://www.la-croix.com/feeds/rss/Monde/Afrique/madagascar-actualite-info.xml"
+    kind: international
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: courrierinternational-madagascar
+    outlet: Courrier international
+    section: Madagascar
+    url: "https://www.courrierinternational.com/feed/rubrique/madagascar/rss.xml"
+    kind: international
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: euronews-madagascar
+    outlet: Euronews
+    section: Madagascar
+    url: "https://fr.euronews.com/rss?level=tag&name=madagascar"
+    kind: international
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: ledevoir-madagascar
+    outlet: Le Devoir
+    section: Madagascar
+    url: "https://www.ledevoir.com/rss/mot-cle/madagascar-pays.xml"
+    kind: international
+    lang: fr
+    enabled: true
+    editorial: true
+  - id: theconversation-madagascar
+    outlet: The Conversation
+    section: Madagascar
+    url: "https://theconversation.com/topics/madagascar-24701/articles.atom"
+    kind: international
+    lang: fr
+    enabled: true
+    editorial: true
+
+  # ──────────────────────────── Blogs et analyses ────────────────────────────
+  - id: barijaona-blog
+    outlet: Étonnements rapides et durables (Barijaona)
+    section: blog
+    url: "https://blog.barijaona.com/atom.xml"
+    kind: blog
+    lang: fr
+    enabled: true
+    editorial: true
+
+  # ───────────────────────────── Agrégateurs ────────────────────────────────
+  # Désactivés par défaut : ils republient les mêmes articles sous d'autres URL,
+  # ce qui gonfle artificiellement les volumes et complique la déduplication.
+  # À activer seulement pour une étude de reprise d'information.
+  - id: googlenews-madagascar
+    outlet: Google Actualités
+    section: recherche « Madagascar »
+    url: "https://news.google.com/rss/search?tbm=nws&q=Madagascar&oq=Madagascar&scoring=n&hl=fr&gl=FR&ceid=FR:fr"
+    kind: aggregator
+    lang: fr
+    enabled: false
+    editorial: true
+  - id: flipboard-madagascar
+    outlet: Flipboard
+    section: Madagascar
+    url: "https://flipboard.com/topic/fr-madagascar.rss"
+    kind: aggregator
+    lang: fr
+    enabled: false
+    editorial: true
+
+  # ─────────────────────── Vidéo, podcast, agenda ───────────────────────────
+  # Collectables mais hors périmètre d'un observatoire de presse écrite.
+  - id: genz-madagascar-youtube
+    outlet: Gen Z Madagascar
+    section: chaîne YouTube
+    url: "https://www.youtube.com/feeds/videos.xml?channel_id=UCOhMqBNCGoHKiB2zLuKUffA"
+    kind: video
+    lang: mg
+    enabled: false
+    editorial: false
+  - id: tvplus-madagascar-youtube
+    outlet: TV Plus Madagascar
+    section: chaîne YouTube
+    url: "https://www.youtube.com/feeds/videos.xml?channel_id=UCEGz7uOqsNyHZZTlPtzMBmw"
+    kind: video
+    lang: mg
+    enabled: false
+    editorial: false
+  - id: meteo-madagascar-youtube
+    outlet: Météo Madagascar
+    section: chaîne YouTube
+    url: "https://www.youtube.com/feeds/videos.xml?channel_id=UCF5yROsJBI-z6DscpoKASqQ"
+    kind: video
+    lang: mg
+    enabled: false
+    editorial: false
+  - id: madagascar-airlines-youtube
+    outlet: Madagascar Airlines
+    section: chaîne YouTube
+    url: "https://www.youtube.com/feeds/videos.xml?channel_id=UC7zlptaUZqeP99RvEIa-_XA"
+    kind: video
+    lang: fr
+    enabled: false
+    editorial: false
+  - id: musee-photographie-youtube
+    outlet: Musée de la Photographie de Madagascar
+    section: chaîne YouTube
+    url: "https://www.youtube.com/feeds/videos.xml?channel_id=UCWRJ_qFdgRD6zB7U8kvAeCg"
+    kind: video
+    lang: fr
+    enabled: false
+    editorial: false
+  - id: namana-studio-youtube
+    outlet: Namana Studio
+    section: chaîne YouTube
+    url: "https://www.youtube.com/feeds/videos.xml?channel_id=UCRUQAljXbtRrUFh5mKiOJGg"
+    kind: video
+    lang: fr
+    enabled: false
+    editorial: false
+  - id: namana-studio-site
+    outlet: Namana Studio
+    section: site
+    url: "https://namana-studio.fr/feed/"
+    kind: blog
+    lang: fr
+    enabled: false
+    editorial: true
+  - id: unicef-madagascar-youtube
+    outlet: UNICEF Madagascar
+    section: chaîne YouTube
+    url: "https://www.youtube.com/feeds/videos.xml?channel_id=UCK84qSI2bEMWkX9vUptkAlA"
+    kind: video
+    lang: fr
+    enabled: false
+    editorial: false
+  - id: tibijones-madagascar-youtube
+    outlet: Tibi Jones
+    section: playlist Madagascar
+    url: "https://www.youtube.com/feeds/videos.xml?playlist_id=PLJiQybf2fPPM"
+    kind: video
+    lang: fr
+    enabled: false
+    editorial: false
+  - id: osc-malagasy-peertube
+    outlet: OSC Malagasy
+    section: chaîne PeerTube
+    url: "https://video.blueline.mg/feeds/videos.xml?videoChannelId=36267"
+    kind: video
+    lang: mg
+    enabled: false
+    editorial: false
+  - id: diapason-madagascar-podcast
+    outlet: Diapason Madagascar
+    section: podcast
+    url: "https://feed.ausha.co/LxDZeCNrP35O"
+    kind: podcast
+    lang: fr
+    enabled: false
+    editorial: false
+  - id: madagascar-musique-agenda
+    outlet: Madagascar Musique
+    section: agenda
+    url: "https://openagenda.com/agendas/95135153/events.v2.rss?relative[0]=current&relative[1]=upcoming"
+    kind: agenda
+    lang: fr
+    enabled: false
+    editorial: false
+
+# ─────────────────────────── Pistes non retenues ────────────────────────────
+# Médias malgaches actifs mais sans flux RSS repéré au 2026-12-12. À reprendre
+# si un flux apparaît : La Gazette de la Grande Île, 2424.mg, Orange Actu
+# Madagascar, Madagate, Dépêche Taratra, L'Écho du Sud, Lakroa, Agence
+# Malagasy de Presse, Gazetiko, Madagascar Matin.

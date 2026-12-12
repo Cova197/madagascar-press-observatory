@@ -1,0 +1,13 @@
+# Socle de collecte et de stockage.
+# Les bibliothèques d'analyse (embeddings, thèmes) viendront dans un second
+# fichier, pour que le travail de collecte — qui tourne quatre fois par jour —
+# n'installe pas 2 Go de dépendances dont il n'a pas besoin.
+
+feedparser==6.0.14       # lecture RSS et Atom, tolérante aux flux mal formés
+requests==2.34.2         # requêtes HTTP, pour maîtriser délais et en-têtes
+PyYAML==6.0.3            # catalogue de sources
+pandas==3.0.5            # manipulation de la table d'articles
+pyarrow==26.0.1          # écriture et lecture Parquet
+python-dateutil==2.9.0.post0
+
+pytest==9.1.1

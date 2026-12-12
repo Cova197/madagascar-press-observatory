@@ -1,0 +1,36 @@
+name: Tests
+
+# À chaque poussée et à chaque demande de fusion. Les tests ne touchent pas au
+# réseau : ils tournent sur les fichiers de flux de tests/fixtures, donc ils
+# sont rapides et ne dépendent pas de l'état des sites de presse.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Valider le catalogue de sources
+        run: python -c "
+          import sys; sys.path.insert(0, 'src');
+          from sources import load_sources;
+          every = load_sources(enabled_only=False);
+          live = load_sources(enabled_only=True);
+          print(f'{len(every)} flux déclarés, {len(live)} activés')"
+
+      - run: python -m pytest tests/ -v

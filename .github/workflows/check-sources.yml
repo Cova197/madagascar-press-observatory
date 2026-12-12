@@ -1,0 +1,56 @@
+name: Santé des flux
+
+# Une fois par semaine, le lundi. Interroge TOUS les flux du catalogue, y
+# compris ceux désactivés, sans utiliser les en-têtes de cache : le but est de
+# savoir qui répond vraiment et ce que chaque flux contient.
+#
+# C'est le premier verrou du projet. Tant que ce rapport n'est pas vert, rien
+# ne sert d'investir dans l'analyse : un observatoire bâti sur des sources
+# muettes ne mesure rien.
+
+on:
+  schedule:
+    - cron: "11 4 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: check-sources
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Interroger tous les flux
+        run: python src/check_sources.py
+
+      - name: Enregistrer le rapport
+        run: |
+          git config user.name  "observatoire (robot)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/sources_health.md
+          if git diff --cached --quiet; then
+            echo "Rapport inchangé."
+            exit 0
+          fi
+          git commit -m "santé des flux, relevé du $(date -u '+%Y-%m-%d')"
+          git pull --rebase --autostash origin ${GITHUB_REF_NAME}
+          git push
+
+      - name: Résumé lisible dans l'onglet Actions
+        if: always()
+        run: cat docs/sources_health.md >> $GITHUB_STEP_SUMMARY

@@ -1,0 +1,63 @@
+name: Collecte
+
+# Quatre passages par jour, en heure de Madagascar (UTC+3) : 6 h, 12 h, 18 h
+# et minuit. Les flux de presse ne gardent que les quinze à vingt dernières
+# entrées ; quatre passages suffisent largement à ne rien perdre, et chacun
+# ajoute une centaine de kilo-octets à un dépôt public dont l'historique est
+# définitif.
+#
+# Les minutes ne sont pas rondes : à l'heure pile, les files d'attente de
+# GitHub Actions sont chargées et un travail planifié peut être repoussé de
+# plusieurs dizaines de minutes.
+
+on:
+  schedule:
+    - cron: "37 3,9,15,21 * * *"
+  workflow_dispatch:
+
+# Un seul passage à la fois : deux collectes simultanées se marcheraient sur
+# les pieds au moment de pousser le fichier brut.
+concurrency:
+  group: collect
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Interroger les flux
+        run: python src/collect.py
+
+      - name: Consolider les derniers jours
+        run: python src/consolidate.py
+
+      - name: Enregistrer
+        run: |
+          git config user.name  "observatoire (robot)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "Rien de nouveau."
+            exit 0
+          fi
+          articles=$(ls data/articles/*.parquet 2>/dev/null | wc -l)
+          git commit -m "collecte $(date -u '+%Y-%m-%d %H:%M') UTC (${articles} jours en base)"
+          # Une autre collecte peut avoir poussé entre-temps : on rejoue par
+          # dessus au lieu d'écraser. Le brut n'étant qu'ajouté, le rebase
+          # est sans danger.
+          git pull --rebase --autostash origin ${GITHUB_REF_NAME}
+          git push

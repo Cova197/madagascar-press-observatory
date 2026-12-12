@@ -1,0 +1,250 @@
+# Registre des décisions
+
+Chaque choix de méthode, daté, avec ce qui a été écarté et pourquoi. Un choix
+qui n'est pas ici n'a pas été fait : il a été subi.
+
+Ce fichier n'est pas de la documentation d'accompagnement. C'est le document
+qu'il faut pouvoir défendre : n'importe qui peut écrire un collecteur de flux,
+mais la valeur d'un observatoire tient entièrement à la justesse de ses règles
+de comptage.
+
+---
+
+## D-01 — La clé d'identité d'un article est son URL canonique
+
+**2026-12-12**
+
+**Question.** Un même article arrive plusieurs fois, par le flux général du
+journal et par le flux de sa rubrique. Sur quoi reconnaître qu'il s'agit du
+même article ?
+
+**Écarté : le titre.** Il est corrigé après publication, tronqué différemment
+selon le flux, et deux articles distincts portent couramment le même titre
+(« Éditorial », « Communiqué », « Nécrologie »). Une clé sur le titre fusionne
+des articles différents et sépare des articles identiques.
+
+**Écarté : le `guid` du flux.** Il est propre à chaque flux. Le même article
+reçoit un `guid` différent dans le flux général et dans celui de sa rubrique,
+donc il ne permet aucun rapprochement.
+
+**Retenu : l'URL, mise en forme canonique.** Stable chez les quatorze
+rédactions suivies, jamais partagée entre deux articles, et identique d'un
+flux à l'autre pour un même article.
+
+**Mise en forme canonique.** Schéma et hôte en minuscules, port par défaut
+retiré, ancre retirée, paramètres de campagne retirés (liste explicite de
+40 paramètres connus), paramètres restants triés, slash final retiré sauf à
+la racine.
+
+**Conséquence acceptée.** Si un journal change l'URL d'un article après
+publication, l'observatoire le comptera deux fois. C'est rare, visible dans
+les données (deux articles de même titre, même minute, même journal), et
+préférable au risque inverse.
+
+---
+
+## D-02 — Les paramètres d'URL vides sont conservés
+
+**2026-12-12**
+
+**Question.** Faut-il jeter les paramètres d'URL sans valeur lors de la mise
+en forme canonique ?
+
+**Décision : non, jamais.** Madagascar Tribune tourne sous SPIP, où
+l'identifiant de l'article est un paramètre **sans valeur** :
+`spip.php?article12345`. Les jeter réduit toutes les URL du journal à
+`spip.php`, donc à une seule clé : **tous les articles du journal
+fusionneraient en un seul**.
+
+**Pourquoi c'est noté ici.** La façon la plus naturelle d'écrire ce nettoyage
+en Python — `parse_qsl(query)`, dont le défaut est `keep_blank_values=False`
+— produit exactement ce bug. Il a été écrit, puis attrapé par un test. Sans
+ce test, l'observatoire aurait affiché un article par jour pour Madagascar
+Tribune, un chiffre absurde mais pas assez absurde pour sauter aux yeux dans
+un tableau de bord.
+
+Le test qui garde cette porte fermée :
+`tests/test_pipeline.py::test_normalize_url_keeps_spip_identifier`.
+
+---
+
+## D-03 — Les flux par rubrique sont suivis en plus du flux général
+
+**2026-12-12**
+
+**Question.** Suivre les onze rubriques de Midi Madagasikara en plus de son
+flux général semble produire onze fois le même doublon. Pourquoi le faire ?
+
+**Décision : les suivre, et garder l'union des rubriques à la fusion.**
+
+**Raison.** La rubrique est une étiquette posée par le journal lui-même. En
+fusionnant les observations sans perdre les rubriques, chaque article porte sa
+catégorie éditoriale d'origine. L'observatoire se constitue donc tout seul un
+jeu d'entraînement annoté, qui grandit chaque jour, sans annotation manuelle
+et sans étiquetage approximatif par un modèle.
+
+**Conséquence.** Le classifieur de rubriques pourra être supervisé, avec une
+évaluation honnête sur des étiquettes humaines, au lieu d'un classement à zéro
+exemple impossible à mesurer.
+
+**Coût accepté.** Environ quatre fois plus de requêtes HTTP. Compensé par les
+en-têtes `ETag` et `If-Modified-Since` : un flux inchangé répond 304 sans
+corps.
+
+---
+
+## D-04 — Deux niveaux de stockage : brut immuable, table dérivée
+
+**2026-12-12**
+
+**Question.** Où écrire les articles, dans un dépôt Git public dont
+l'historique est définitif ?
+
+**Écarté : un fichier mensuel réécrit à chaque collecte.** Git conserve chaque
+version de chaque fichier. Un Parquet mensuel de 3 Mo réécrit quatre fois par
+jour ajoute environ 360 Mo par mois à l'historique, pour des données qui ne
+changent pas.
+
+**Écarté : une base externe (BigQuery, Postgres hébergé).** Ajoute une
+dépendance, des identifiants à gérer, et un point de panne. En mode gratuit,
+BigQuery supprime en outre une table 60 jours après sa création — rédhibitoire
+pour une série qui doit s'accumuler des années.
+
+**Retenu : deux niveaux.**
+
+- `data/raw/AAAA-MM-JJ.jsonl` — une ligne par observation, **jamais réécrite**,
+  seulement complétée. Git compresse très efficacement un fichier texte qui ne
+  fait que s'allonger.
+- `data/articles/AAAA-MM-JJ.parquet` — la table dédupliquée, un fichier par
+  jour de **publication**, écrit pendant son jour puis figé.
+
+**Propriété obtenue.** La table est entièrement reconstructible depuis le
+brut (`consolidate.py --all`). Une règle de fusion corrigée dans six mois peut
+être appliquée à tout l'historique. Un stockage qui écrase au fil de l'eau
+interdit cela définitivement.
+
+**Détail.** Un article publié le 1er mais vu le 2 appartient au fichier du
+1er. La consolidation reconstruit donc une fenêtre glissante de sept jours, et
+n'écrit un fichier journalier que si elle a relu l'intégralité de ce jour —
+sinon elle le laisse à une reconstruction complète, au lieu d'en effacer la
+moitié.
+
+---
+
+## D-05 — Les dates sont stockées en UTC, comptées en jours malgaches
+
+**2026-12-12**
+
+**Question.** Madagascar est à UTC+3, sans heure d'été. Dans quel fuseau
+compter une journée ?
+
+**Décision.** Stocker tous les horodatages en UTC ; calculer une colonne
+`day_mg` qui porte le jour calendaire malgache, et agréger sur elle.
+
+**Raison.** Un article publié à 1 h du matin à Antananarivo tombe la veille en
+UTC. Compter par jour UTC décale chaque journée de trois heures : les articles
+publiés entre minuit et 3 h du matin sont attribués au jour précédent, et le
+volume de chaque journée est faux. L'erreur ne se voit pas — les totaux
+restent plausibles — mais elle contamine toute comparaison quotidienne et tout
+effet de jour de semaine.
+
+---
+
+## D-06 — Le texte intégral n'est pas conservé
+
+**2026-12-12**
+
+**Question.** Les flux WordPress de Midi Madagasikara et de Newsmada
+publient parfois l'article entier dans leur balise `<description>`. Faut-il le
+garder ?
+
+**Décision : non.** Sont conservés le titre, un extrait de 400 caractères,
+l'URL, la date et les catégories annoncées — ce que l'éditeur publie lui-même
+pour être repris.
+
+**Raisons.**
+1. Conserver le texte intégral revient à republier un journal dans un dépôt
+   public. Ce n'est pas défendable, et le projet serait à juste titre demandé
+   en retrait.
+2. Ce n'est pas nécessaire. Un chapô de 400 caractères porte le sujet : il
+   suffit aux embeddings, à la découverte de thèmes et à l'affichage.
+3. Le lien vers l'original est conservé et mis en avant, donc l'observatoire
+   envoie des lecteurs aux journaux au lieu de s'y substituer.
+
+**Mesure liée.** L'en-tête `User-Agent` porte le nom du projet et l'adresse du
+dépôt, pour qu'un administrateur système qui voit ce trafic sache qui le
+produit et comment le faire cesser.
+
+---
+
+## D-07 — Un seul appel à la fois par domaine
+
+**2026-12-12**
+
+**Décision.** Les flux sont groupés par hôte. Les domaines sont interrogés en
+parallèle (six au plus), mais les flux d'un même domaine l'un après l'autre,
+avec une seconde d'écart.
+
+**Raison.** Suivre onze rubriques de Midi Madagasikara ne doit pas se traduire
+par onze requêtes simultanées sur leur serveur. Un observatoire qui dégrade le
+service des journaux qu'il observe se fait bloquer, et le mériterait.
+
+**Coût.** Une collecte complète prend une à deux minutes au lieu de vingt
+secondes. Sans importance : elle tourne quatre fois par jour sans personne
+pour l'attendre.
+
+---
+
+## D-08 — Les flux désactivés sont quand même contrôlés
+
+**2026-12-12**
+
+**Décision.** Le contrôle hebdomadaire interroge **tous** les flux du
+catalogue, activés ou non.
+
+**Raison.** Un flux est désactivé pour deux motifs très différents : il est
+hors périmètre (vidéo, podcast, agenda), ou il était mort. Dans le second cas,
+seul un contrôle régulier permet de s'apercevoir qu'il est revenu. Dans le
+premier, savoir qu'il répond encore évite de le chercher le jour où le
+périmètre change.
+
+**Décision liée.** Un flux en échec n'est jamais désactivé automatiquement. Les
+sites de presse malgaches connaissent des coupures de plusieurs jours ;
+désactiver au bout de deux échecs ferait perdre une source qui revient. Au-delà
+de cinq échecs consécutifs, le flux est signalé dans le rapport, et un humain
+tranche.
+
+---
+
+## D-09 — La typographie des sources est préservée
+
+**2026-12-12**
+
+**Décision.** Le texte stocké conserve l'apostrophe typographique (’) et les
+guillemets français, tels que les journaux les publient. L'aplatissement
+nécessaire à la recherche — où l'on tape « l'Assemblée » avec une apostrophe
+droite — se fera au moment de construire l'index, sur une copie.
+
+**Raison.** Le texte affiché doit être fidèle à la source, et une citation
+modifiée n'est plus une citation. Normaliser à l'entrée est irréversible ;
+normaliser à l'indexation ne coûte rien et reste rejouable.
+
+---
+
+## D-10 — La reprise d'un sujet par plusieurs journaux n'est pas une déduplication
+
+**2026-12-12**
+
+**Question.** Quand quatre journaux couvrent le même événement, faut-il les
+fusionner en un article ?
+
+**Décision : non, jamais.**
+
+**Raison.** Qui a publié quoi est l'information la plus intéressante de
+l'observatoire. Fusionner les journaux la détruirait et rendrait impossibles
+les questions qui justifient le projet : quels sujets un seul journal traite,
+lesquels sont traités par tous, comment un même événement est raconté ici et
+ailleurs.
+
+La reprise d'un même sujet est un objet d'étude, traité par similarité
+sémantique sur les embeddings — c'est-à-dire une analyse, pas un nettoyage.

@@ -1,0 +1,24 @@
+# Environnements
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Dérivés lourds de l'analyse : reconstructibles depuis data/, donc hors dépôt.
+# Les vecteurs d'un modèle d'embeddings pèsent vite plus que les textes
+# eux-mêmes, et changent entièrement à chaque changement de modèle : les
+# versionner saturerait l'historique pour rien.
+data/vectors/
+models/
+
+# Secrets. Le projet n'en a pas besoin aujourd'hui (tous les flux sont
+# publics), mais la règle vaut d'avance.
+.env
+*.key
+*-credentials.json
+
+# Divers
+.DS_Store
+.idea/
+.vscode/

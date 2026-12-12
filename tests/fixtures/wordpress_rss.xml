@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+<channel>
+  <title>Journal d&#039;exemple &#8211; politique</title>
+  <link>https://exemple.mg/category/politique</link>
+  <description>Rubrique politique</description>
+  <item>
+    <title>Le budget 2027 pr&#233;sent&#233; &#224; l&#8217;Assembl&#233;e</title>
+    <link>https://exemple.mg/2026/12/budget-2027-assemblee/?utm_source=rss&amp;utm_medium=feed&amp;fbclid=XYZ123</link>
+    <pubDate>Fri, 12 Dec 2026 19:45:00 +0300</pubDate>
+    <category><![CDATA[Politique]]></category>
+    <category><![CDATA[Économie]]></category>
+    <description><![CDATA[<p>Le ministre a pr&eacute;sent&eacute; vendredi le projet de budget.</p>]]></description>
+    <content:encoded><![CDATA[<p>Le ministre a présenté vendredi le projet de budget pour l'exercice 2027 devant les députés réunis en séance plénière. Le texte prévoit une hausse des dépenses d'investissement de douze pour cent, concentrée sur les routes nationales et l'électrification rurale. Plusieurs députés de l'opposition ont demandé des précisions sur le financement de ces mesures, estimant que les recettes fiscales projetées reposaient sur des hypothèses de croissance trop favorables. Le rapporteur de la commission des finances a répondu que les prévisions avaient été établies avec les services du ministère et validées par un audit externe. Le débat se poursuivra lundi, et le vote est attendu avant la fin du mois. Les organisations patronales ont de leur côté salué la stabilité des taux annoncée, tout en réclamant des mesures de simplification administrative qui ne figurent pas dans le texte actuel.</p>]]></content:encoded>
+  </item>
+  <item>
+    <title>Sans date de publication</title>
+    <link>https://exemple.mg/2026/12/sans-date/</link>
+    <description>Une br&#232;ve sans pubDate.</description>
+  </item>
+  <item>
+    <title></title>
+    <link>https://exemple.mg/2026/12/sans-titre/</link>
+    <description>Entr&#233;e sans titre, &#224; ignorer.</description>
+  </item>
+  <item>
+    <title>Sans lien, &#224; ignorer</title>
+    <description>Pas de balise link.</description>
+  </item>
+</channel>
+</rss>
