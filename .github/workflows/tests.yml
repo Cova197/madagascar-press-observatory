@@ -16,9 +16,9 @@ jobs:
     timeout-minutes: 10
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
@@ -26,11 +26,6 @@ jobs:
       - run: pip install -r requirements.txt
 
       - name: Valider le catalogue de sources
-        run: python -c "
-          import sys; sys.path.insert(0, 'src');
-          from sources import load_sources;
-          every = load_sources(enabled_only=False);
-          live = load_sources(enabled_only=True);
-          print(f'{len(every)} flux déclarés, {len(live)} activés')"
+        run: python src/catalog_summary.py
 
       - run: python -m pytest tests/ -v

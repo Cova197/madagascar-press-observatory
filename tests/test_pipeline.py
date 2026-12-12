@@ -326,3 +326,22 @@ def test_read_articles_on_empty_store(tmp_path, monkeypatch):
     frame = store.read_articles()
     assert len(frame) == 0
     assert list(frame.columns) == list(store.SCHEMA.names)
+
+
+# ─────────────────── fraîcheur des flux (contrôle de santé) ─────────────────
+
+def test_feed_age_in_days():
+    """« Répond » et « publie encore » sont deux choses différentes : un
+    serveur peut servir poliment un flux figé depuis des mois. L'âge de
+    l'entrée la plus récente est ce qui distingue les deux."""
+    from check_sources import _age_in_days
+
+    now = datetime(2026, 12, 12, 20, 0, tzinfo=timezone.utc)
+    assert _age_in_days("2026-02-11T10:00:00+00:00", now) == 304
+    assert _age_in_days("2026-12-12T08:00:00+00:00", now) == 0
+    # Une date dans le futur (horloge de serveur en avance) donne 0, pas un
+    # âge négatif qui passerait tous les seuils.
+    assert _age_in_days("2026-12-13T00:00:00+00:00", now) == 0
+    # Flux vide ou date illisible : pas d'âge, donc traité comme suspect.
+    assert _age_in_days(None, now) is None
+    assert _age_in_days("pas une date", now) is None

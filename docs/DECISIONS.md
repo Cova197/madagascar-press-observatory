@@ -248,3 +248,55 @@ ailleurs.
 
 La reprise d'un même sujet est un objet d'étude, traité par similarité
 sémantique sur les embeddings — c'est-à-dire une analyse, pas un nettoyage.
+
+---
+
+## D-11 — Un flux qui répond n'est pas un flux vivant
+
+**2026-12-12**
+
+**Constat.** Le premier contrôle de santé, lancé juste après la mise en ligne,
+a donné **70 flux sur 70 qui répondent**. Résultat parfait, et trompeur : dix
+flux *suivis* n'avaient rien publié depuis plus d'un mois, dont Euronews
+Madagascar (dernière entrée vieille de 304 jours) et Le Devoir Madagascar
+(280 jours).
+
+**Pourquoi c'est un piège.** Un serveur qui sert poliment un flux figé renvoie
+un code HTTP 200 et un XML valide. Un contrôle qui ne regarde que « est-ce que
+ça répond » les compte comme des sources vivantes. L'observatoire aurait alors
+affiché onze médias étrangers suivis alors que deux d'entre eux ne publient
+plus rien, et personne ne s'en serait aperçu — sauf à se demander un jour
+pourquoi Euronews n'apparaît jamais dans les résultats.
+
+**Décision.** Le rapport de santé mesure deux choses distinctes :
+l'**état** (le flux répond-il ?) et l'**âge** (quand a-t-il publié pour la
+dernière fois ?). Une section à part liste les flux suivis endormis.
+
+**Seuil : 60 jours, et pas 30.** Certaines rubriques publient légitimement peu
+— éditoriaux, tribunes, « notes du passé ». À 30 jours, le rapport se
+remplirait d'alertes sans objet et on cesserait de le lire ; un rapport qu'on
+ne lit plus ne protège de rien.
+
+**Jamais automatique.** Un flux endormi n'est pas désactivé par le programme.
+Il est signalé, et un humain tranche : une rubrique rare et une source morte
+se ressemblent dans les chiffres et se distinguent par le jugement.
+
+---
+
+## D-12 — Le code exécuté par un workflow vit dans un fichier, pas dans le YAML
+
+**2026-12-12**
+
+**Constat.** Le premier passage du workflow de tests a échoué sur une étape
+qui tenait en un `python -c "..."` écrit directement dans le YAML, réparti sur
+plusieurs lignes pour la lisibilité. YAML recolle un scalaire replié en une
+seule ligne **avec un espace en tête** : la commande exécutée était
+`python -c " import sys; ..."`, d'où une `IndentationError`.
+
+**Décision.** Tout code exécuté par un workflow vit dans un fichier du dépôt.
+Les étapes de workflow appellent des scripts, elles n'en contiennent pas.
+
+**Raisons.** Le script se lance à la main, à l'identique de ce que fait
+l'automate ; il est couvert par les tests ; et il échappe aux règles de
+repliement de YAML, qui transforment silencieusement un texte valide en
+commande invalide.
