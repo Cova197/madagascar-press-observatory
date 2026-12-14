@@ -1,18 +1,41 @@
 name: Collecte
 
-# Quatre passages par jour, en heure de Madagascar (UTC+3) : 6 h, 12 h, 18 h
-# et minuit. Les flux de presse ne gardent que les quinze à vingt dernières
-# entrées ; quatre passages suffisent largement à ne rien perdre, et chacun
-# ajoute une centaine de kilo-octets à un dépôt public dont l'historique est
-# définitif.
+# Huit créneaux par jour, toutes les trois heures.
 #
-# Les minutes ne sont pas rondes : à l'heure pile, les files d'attente de
-# GitHub Actions sont chargées et un travail planifié peut être repoussé de
-# plusieurs dizaines de minutes.
+# POURQUOI HUIT ET NON QUATRE
+# La première version en demandait quatre. Sur les deux premiers jours,
+# **deux déclenchements ont eu lieu sur sept attendus**, avec des retards de
+# 3 h 40 et 5 h 38 — et à des heures ne correspondant à aucun créneau demandé.
+# Les tâches planifiées de GitHub Actions sont « au mieux » : retardées quand
+# les files sont chargées, et purement sautées sous forte charge. Aucune
+# expression cron ne change cela.
+#
+# La parade n'est donc pas de mieux choisir les heures, mais d'en demander
+# assez pour que les survivantes suffisent. À huit créneaux, même si les deux
+# tiers sont sautés, il reste deux à trois collectes par jour. Le coût est nul
+# (dépôt public, minutes illimitées) et chaque passage sans nouveauté ne coûte
+# qu'une requête conditionnelle par flux, qui répond 304 sans corps.
+#
+# Les minutes sont variées et jamais rondes : à l'heure pile et à la
+# demi-heure, les files de GitHub sont saturées par les tâches du monde
+# entier.
+#
+# CE QUI PROTÈGE VRAIMENT
+# Rien de tout cela ne garantit la fraîcheur. Le vrai garde-fou est ailleurs :
+# le site affiche l'âge des données et prévient quand elles vieillissent
+# (voir docs/DECISIONS.md, D-13). Un observatoire en retard qui le dit vaut
+# mieux qu'un observatoire en retard qui se tait.
 
 on:
   schedule:
-    - cron: "37 3,9,15,21 * * *"
+    - cron: "13 0 * * *"
+    - cron: "41 3 * * *"
+    - cron: "07 6 * * *"
+    - cron: "34 9 * * *"
+    - cron: "19 12 * * *"
+    - cron: "52 14 * * *"
+    - cron: "26 17 * * *"
+    - cron: "48 20 * * *"
   workflow_dispatch:
 
 # Un seul passage à la fois : deux collectes simultanées se marcheraient sur

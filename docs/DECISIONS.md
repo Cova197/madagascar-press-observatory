@@ -310,3 +310,55 @@ Les étapes de workflow appellent des scripts, elles n'en contiennent pas.
 l'automate ; il est couvert par les tests ; et il échappe aux règles de
 repliement de YAML, qui transforment silencieusement un texte valide en
 commande invalide.
+
+---
+
+## D-13 — Les tâches planifiées ne sont pas fiables : en demander plus, et dire l'âge des données
+
+**2026-12-14**
+
+**Constat.** Le workflow de collecte demandait quatre passages par jour. Sur
+les deux premiers jours de fonctionnement, **deux déclenchements ont eu lieu
+sur sept attendus** — et à 09 h 15 et 01 h 17 UTC, alors que les créneaux
+demandés étaient 03 h 37, 09 h 37, 15 h 37 et 21 h 37. Soit des retards de
+3 h 40 et 5 h 38, et cinq occurrences purement sautées.
+
+Les tâches planifiées de GitHub Actions sont « au mieux » : retardées quand
+les files sont chargées, et abandonnées sous forte charge. Aucune expression
+cron ne change cela, et choisir de meilleures heures ne fait que déplacer le
+problème.
+
+**Ce que le constat a écarté.** L'enquête était partie d'une autre hypothèse :
+onze flux de Midi Madagasikara répondaient « inchangé » (HTTP 304) depuis le
+12, et l'on soupçonnait un serveur renvoyant ce code à tort — défaut fréquent
+derrière un cache mal réglé. Vérification faite directement sur leur serveur :
+
+- avec une date de validation très ancienne, il répond `200` ;
+- avec la date exacte de dernière modification, il répond `304` ;
+- et son flux ne contenait **aucun** article du 13 décembre.
+
+Le serveur est donc irréprochable, et Midi n'avait simplement rien publié ce
+dimanche-là. **Le 304 n'était pas un bug** : c'était la bonne réponse. Seul le
+cron était en cause. Noté ici parce qu'une hypothèse plausible et fausse coûte
+cher quand on la corrige au lieu de la vérifier.
+
+**Décision, en deux parties.**
+
+*Huit créneaux au lieu de quatre*, toutes les trois heures, à des minutes
+variées et jamais rondes. Si les deux tiers sont sautés, il reste deux à trois
+collectes par jour. Le coût est nul : dépôt public, minutes illimitées, et un
+passage sans nouveauté ne coûte qu'une requête conditionnelle par flux.
+
+*Un voyant de fraîcheur sur le site.* Au-delà de 12 heures sans nouvelle
+extraction, la page affiche l'âge des données et prévient que la collecte a
+pris du retard ; au-delà de 36 heures, l'avertissement passe en pleine couleur.
+
+**Pourquoi la seconde partie compte plus que la première.** Multiplier les
+créneaux réduit le risque sans l'éliminer : la collecte dépendra toujours d'une
+infrastructure qui ne garantit rien. Le voyant, lui, rend la panne visible.
+Une page qui afficherait sans rien dire des données vieilles de deux jours
+donnerait une image fausse de la presse, et personne ne s'en apercevrait —
+puisqu'elle continuerait de fonctionner parfaitement.
+
+C'est la même leçon qu'en D-11, un cran plus loin : là, un flux qui répond
+n'est pas un flux vivant ; ici, un site qui s'affiche n'est pas un site à jour.

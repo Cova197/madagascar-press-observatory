@@ -52,7 +52,7 @@ collecte a été construite d'abord, et solidement, avant toute analyse.
 | Catalogue des sources (70 flux déclarés, 51 actifs) | fait |
 | Collecte, déduplication, stockage | fait, en production |
 | Tests (33, sans réseau) | fait |
-| Automatisation GitHub Actions | fait, 4 passages par jour |
+| Automatisation GitHub Actions | fait, 8 créneaux par jour |
 | Rapport de santé des flux, avec mesure de fraîcheur | fait |
 | Page de consultation (recherche, filtres) | fait |
 | Embeddings et découverte de thèmes | à venir |

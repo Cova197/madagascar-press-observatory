@@ -42,6 +42,15 @@
   input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px}
   .compte{font-family:ui-sans-serif,system-ui,sans-serif;font-size:12.5px;
     color:var(--gris);margin-top:10px}
+  /* Voyant de fraîcheur. La collecte dépend de tâches planifiées que
+     l'hébergeur retarde ou saute sous charge : quand les données vieillissent,
+     la page doit le dire d'elle-même plutôt que d'afficher un paysage de
+     presse incomplet sans rien signaler. */
+  .age{display:none;margin-top:11px;padding:8px 11px;border-radius:5px;
+    font-family:ui-sans-serif,system-ui,sans-serif;font-size:12.5px;line-height:1.45}
+  .age.tiede{display:block;background:var(--accent-pale);color:var(--accent)}
+  .age.froid{display:block;background:var(--accent);color:#fff}
+  .age b{font-weight:600}
 </style>
 <header>
   <div class="wrap">
@@ -54,6 +63,7 @@
       <select id="fr"><option value="">Toutes les rubriques</option></select>
     </div>
     <div class="compte" id="compte"></div>
+    <div class="age" id="age"></div>
   </div>
 </header>
 
@@ -147,6 +157,29 @@
     return parseInt(p[2],10)+' '+M[parseInt(p[1],10)-1];
   }
 
+  // L'âge des données, dit à voix haute.
+  //
+  // La collecte repose sur des tâches planifiées que l'hébergeur retarde ou
+  // saute sous charge : sur les deux premiers jours, deux déclenchements ont
+  // eu lieu sur sept attendus. Une page qui afficherait sans rien dire des
+  // données vieilles de deux jours donnerait une image fausse de la presse —
+  // et c'est le genre de panne qu'on ne remarque jamais, puisque la page
+  // continue de bien fonctionner.
+  function voyantFraicheur(extraction){
+    var el=document.getElementById('age');
+    // "2026-12-14 01:18 UTC" -> date ISO
+    var m=/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(extraction);
+    if(!m) return;
+    var t=Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5]);
+    var h=(Date.now()-t)/3600000;
+    if(h<12 || !isFinite(h)) return;                 // moins de 12 h : rien à signaler
+    var age = h<48 ? Math.round(h)+' heures'
+                   : Math.round(h/24)+' jours';
+    el.className = h<36 ? 'age tiede' : 'age froid';
+    el.innerHTML = '<b>Données vieilles de '+age+'.</b> La collecte automatique '
+      +'a pris du retard : les articles parus depuis ne sont pas encore ici.';
+  }
+
   function filtrer(){
     var mots=sansAccent(q.value).split(/\s+/).filter(function(m){return m.length>1;});
     var o=fo.value, j=fj.value, r=fr.value;
@@ -199,8 +232,9 @@
       '<b>'+d.meta.articles+' articles</b> · '+d.meta.redactions.length+' rédactions · '
       +d.meta.jours.length+' jours · données du '+d.meta.extraction;
     document.getElementById('pied').textContent =
-      'Collecte automatique quatre fois par jour. Dernière extraction : '
+      'Collecte automatique toutes les trois heures. Dernière extraction : '
       +d.meta.extraction+'.';
+    voyantFraicheur(d.meta.extraction);
 
     d.meta.redactions.forEach(function(o){
       fo.insertAdjacentHTML('beforeend','<option>'+echap(o)+'</option>'); });
