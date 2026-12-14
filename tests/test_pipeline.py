@@ -345,3 +345,40 @@ def test_feed_age_in_days():
     # Flux vide ou date illisible : pas d'âge, donc traité comme suspect.
     assert _age_in_days(None, now) is None
     assert _age_in_days("pas une date", now) is None
+
+
+# ───────────────────── export des données du site ───────────────────────────
+
+def test_export_site_respects_window(tmp_path, monkeypatch):
+    """La fenêtre d'export protège la page : sans elle, le fichier chargé par
+    le navigateur grossirait indéfiniment avec l'historique."""
+    import store, export_site
+    from datetime import datetime as dt, timezone as tz
+
+    monkeypatch.setattr(store, "data_root", lambda root=None: tmp_path / "data")
+    monkeypatch.setattr(export_site, "site_path", lambda root=None: tmp_path / "site" / "a.json")
+
+    vieux = dt(2020, 1, 1, 8, tzinfo=tz.utc)
+    recent = dt.now(tz.utc)
+    base = dict(
+        outlet="O", source_ids=["s"], sections=["politique"], feed_categories=["P"],
+        title="T", summary="E", published_is_estimated=False, lang="fr",
+        kind="press", editorial=True,
+    )
+    store.write_articles([
+        {**base, "article_id": "vieux", "url": "https://x.mg/1", "day_mg": store.mg_day(vieux),
+         "published_utc": vieux, "first_seen_utc": vieux, "last_seen_utc": vieux},
+        {**base, "article_id": "recent", "url": "https://x.mg/2", "day_mg": store.mg_day(recent),
+         "published_utc": recent, "first_seen_utc": recent, "last_seen_utc": recent},
+    ], root=tmp_path)
+
+    payload = export_site.build(window_days=60, root=tmp_path)
+
+    assert payload["meta"]["articles_en_base"] == 2
+    assert payload["meta"]["articles"] == 1, "l'article de 2020 aurait dû être écarté"
+    assert payload["articles"][0]["u"] == "https://x.mg/2"
+
+    # Le format attendu par la page : clés courtes, listes pour les rubriques.
+    article = payload["articles"][0]
+    assert set(article) == {"t", "s", "u", "o", "d", "h", "r", "c", "n", "e"}
+    assert isinstance(article["r"], list) and isinstance(article["n"], int)

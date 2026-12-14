@@ -1,0 +1,69 @@
+name: Site
+
+# Publie la page de consultation sur GitHub Pages.
+#
+# Le fichier de données (site/articles.json) n'est PAS dans le dépôt : il est
+# reconstruit ici à chaque déploiement, à partir des données versionnées.
+# Le commiter ajouterait des centaines de kilo-octets à l'historique Git à
+# chaque collecte, pour des données qui vivent déjà dans data/articles/.
+# C'est la décision D-04 appliquée un cran plus loin : le site est un dérivé
+# d'un dérivé, il se régénère et ne s'archive pas.
+
+on:
+  # Après chaque collecte réussie : les nouvelles données partent en ligne.
+  workflow_run:
+    workflows: ["Collecte"]
+    types: [completed]
+  # Quand la page ou l'export changent.
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "src/export_site.py"
+      - ".github/workflows/site.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Un seul déploiement à la fois, sans annuler celui en cours : une collecte
+# et une poussée peuvent se suivre de près.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Construire les données du site
+        run: python src/export_site.py
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  deployer:
+    needs: construire
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - id: deploiement
+        uses: actions/deploy-pages@v4

@@ -22,3 +22,6 @@ models/
 .DS_Store
 .idea/
 .vscode/
+
+# Donnees du site : reconstruites a chaque deploiement (src/export_site.py)
+site/articles.json

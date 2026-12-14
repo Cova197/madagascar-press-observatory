@@ -48,9 +48,10 @@ collecte a été construite d'abord, et solidement, avant toute analyse.
 |---|---|
 | Catalogue des sources (70 flux déclarés, 51 actifs) | fait |
 | Collecte, déduplication, stockage | fait, en production |
-| Tests (32, sans réseau) | fait |
+| Tests (33, sans réseau) | fait |
 | Automatisation GitHub Actions | fait, 4 passages par jour |
 | Rapport de santé des flux, avec mesure de fraîcheur | fait |
+| Page de consultation (recherche, filtres) | fait |
 | Embeddings et découverte de thèmes | à venir |
 | Classification par rubrique | à venir |
 | Recherche sémantique | à venir |
@@ -161,6 +162,23 @@ Le projet s'annonce aussi auprès des serveurs qu'il interroge : l'en-tête
 administrateur qui voit passer ce trafic sache qui le produit et comment le
 faire cesser.
 
+## Consulter les articles
+
+Une page de consultation est publiée sur GitHub Pages : recherche dans les
+titres et les extraits, filtres par rédaction, par jour et par rubrique, et un
+lien vers chaque article original.
+
+Elle se met à jour toute seule après chaque collecte. Son fichier de données
+(`site/articles.json`) **n'est pas dans le dépôt** : il est reconstruit à
+chaque déploiement par `src/export_site.py`, sur une fenêtre de 60 jours. Le
+versionner ajouterait des centaines de kilo-octets à l'historique quatre fois
+par jour, pour des données qui vivent déjà dans `data/articles/` — la décision
+D-04 appliquée un cran plus loin : le site est un dérivé d'un dérivé, il se
+régénère et ne s'archive pas.
+
+Sans passer par le site, la table se lit directement avec DuckDB (voir plus
+bas) ou avec `read_articles()` dans `src/store.py`.
+
 ## Utilisation
 
 ```bash
@@ -171,6 +189,7 @@ python src/collect.py              # un passage de collecte
 python src/collect.py midi-politique lexpress-general   # un ou deux flux
 python src/consolidate.py          # brut → table, 7 derniers jours
 python src/consolidate.py --all    # reconstruction complète
+python src/export_site.py          # construit site/articles.json pour la page
 python -m pytest tests/ -v         # 31 tests, aucun accès réseau
 ```
 
@@ -194,6 +213,8 @@ src/collect.py            interrogation des flux
 src/store.py              brut JSONL et table Parquet
 src/consolidate.py        brut → table
 src/check_sources.py      rapport de santé
+src/export_site.py        données de la page de consultation
+site/index.html           la page de consultation (son JSON est régénéré)
 tests/                    31 tests, sur des flux d'exemple
 docs/DECISIONS.md         chaque choix de méthode, daté et motivé
 docs/sources_health.md    rapport de santé, réécrit chaque semaine
