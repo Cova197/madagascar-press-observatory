@@ -1,5 +1,8 @@
 # Observatoire de la presse malgache
 
+**Consulter les articles : https://cova197.github.io/madagascar-press-observatory/**
+
+
 **What this is.** A self-running observatory of the Malagasy press. It reads
 51 RSS/Atom feeds from 14 outlets four times a day, deduplicates articles
 across general and section feeds, and stores them as an immutable raw log plus
@@ -164,9 +167,10 @@ faire cesser.
 
 ## Consulter les articles
 
-Une page de consultation est publiée sur GitHub Pages : recherche dans les
-titres et les extraits, filtres par rédaction, par jour et par rubrique, et un
-lien vers chaque article original.
+**https://cova197.github.io/madagascar-press-observatory/**
+
+Recherche dans les titres et les extraits, filtres par rédaction, par jour et
+par rubrique, et un lien vers chaque article original.
 
 Elle se met à jour toute seule après chaque collecte. Son fichier de données
 (`site/articles.json`) **n'est pas dans le dépôt** : il est reconstruit à
