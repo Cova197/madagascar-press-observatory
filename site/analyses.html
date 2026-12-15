@@ -239,7 +239,7 @@
         var a=max? x/max : 0;
         var fond = x===0 ? 'var(--vide)'
           : 'color-mix(in srgb, var(--accent) '+Math.round(12+68*a)+'%, var(--carte))';
-        var clair = a>0.55;
+        var clair = a>0.8;
         return '<td class="c'+(mort?' mort':'')+(fort?' fort':'')+'" style="background:'+fond
           +(clair?';color:#fff':'')+'" title="'+echap(titre)+'">'+pct(x)+'</td>';
       }
@@ -300,7 +300,7 @@
       +'. Les quotidiens malgaches ne paraissent pas le dimanche. Les premiers jours peuvent être '
       +'incomplets pour certaines rédactions : la première collecte n\'a vu que ce que les flux '
       +'contenaient encore.</p>';
-    h+='<div class="defile"><table><thead><tr><th>Rédaction</th><th>Chaque jour</th><th class="num">Par jour</th>'
+    h+='<div class="defile"><table><thead><tr><th>Rédaction</th><th>Chaque jour</th><th class="num">Par jour (moyenne)</th>'
       +'<th class="num">Dernier article</th></tr></thead><tbody>';
     r.redactions.forEach(function(l){
       h+='<tr><td>'+echap(l.redaction)+(l.silence?' <span class="badge b-hausse" title="Publie d\'habitude chaque jour">muette</span>':'')+'</td>'
