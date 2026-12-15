@@ -2,7 +2,7 @@
 
 **Consulter les articles : https://cova197.github.io/madagascar-press-observatory/**
 
-**Lire les analyses : https://cova197.github.io/madagascar-press-observatory/analyses.html**
+**Questionnaire : https://cova197.github.io/madagascar-press-observatory/analyses.html**
 
 [![Page d'analyses : sujets repris par plusieurs rédactions, baromètre des thèmes](docs/img/analyses.jpg)](https://cova197.github.io/madagascar-press-observatory/analyses.html)
 
@@ -69,7 +69,7 @@ collecte a été construite d'abord, et solidement, avant toute analyse.
 | Embeddings et découverte de thèmes | à venir |
 | Classification par thème, genre et lieu (mots-clés) | fait |
 | Recherche sémantique | à venir |
-| Analyses automatiques (sujets repris, baromètre, couverture, régions, rythme) | fait, recalculées après chaque collecte |
+| Questionnaire : neuf questions posées à la presse, réponses tirées des articles | fait, recalculé après chaque collecte |
 | Tableau de bord public | à venir |
 
 ## Premiers chiffres
@@ -197,27 +197,34 @@ Sur les 457 premiers articles : 414 d'actualité, 30 d'opinion, et chaque
 article d'actualité reçoit un thème. Sport, politique, sécurité et économie
 font à eux quatre la moitié de l'actualité ; la santé, six articles seulement.
 
-## Analyses
+## Questionnaire
 
 **https://cova197.github.io/madagascar-press-observatory/analyses.html**
 
-Recalculées après chaque collecte par `src/insights.py`, sans intervention :
+La sortie du projet est un questionnaire : neuf questions posées à la presse
+malgache, auxquelles les articles répondent. `src/insights.py` recalcule les
+réponses après chaque collecte, sans intervention.
 
-- **En bref** : quelques phrases écrites à partir des chiffres ;
-- **les sujets de la semaine** : les événements repris par au moins deux
-  rédactions, avec les articles de chacune ;
-- **le baromètre des thèmes** : la part de chaque thème sur les sept derniers
-  jours, et ce qui monte ou baisse par rapport à la semaine d'avant ;
-- **ce que chaque rédaction couvre** : ses spécialités et ses angles morts ;
-- **les régions dans la presse** : celles qu'on cite, celles qu'on ne cite
-  jamais ;
-- **le rythme de publication** de chaque rédaction.
+1. De quoi la presse parle-t-elle le plus cette semaine ?
+2. Quels événements ont mobilisé plusieurs rédactions ?
+3. Qui est au centre de l'actualité ?
+4. Quels problèmes du quotidien apparaissent dans la presse ?
+5. Où se passe l'actualité, et quelles régions la presse oublie-t-elle ?
+6. Chaque rédaction a-t-elle ses propres sujets ?
+7. Que retiennent de Madagascar les médias étrangers ?
+8. Sur quels sujets les journaux donnent-ils leur avis ?
+9. Qu'est-ce qui monte ou baisse d'une semaine à l'autre ?
 
-La page dit elle-même ce que les données ne permettent pas encore : il faut
-deux semaines complètes pour parler de tendance, trente articles pour dresser
-le profil d'une rédaction, et un écart net, testé, pour annoncer qu'un thème
-monte. Avant, la page affiche la date à laquelle ce sera possible (voir
-`docs/DECISIONS.md`, D-15).
+Chaque réponse donne les chiffres et quelques articles pour vérifier. Elle est
+suivie de pistes « Pour réfléchir » : des questions, jamais des conclusions,
+qui indiquent où chercher le pourquoi. Les acteurs suivis (question 3) et les
+problèmes du quotidien (question 4) se règlent dans `config/questions.yml`,
+sans toucher au code.
+
+Une question sans assez d'articles le dit au lieu de répondre : il faut deux
+semaines complètes pour parler de tendance, trente articles pour décrire une
+rédaction, cinq articles de médias étrangers pour les comparer à la presse
+malgache (voir `docs/DECISIONS.md`, D-15 et D-16).
 
 ## Ce qui n'est pas conservé, et pourquoi
 
@@ -267,8 +274,8 @@ python src/consolidate.py          # brut → table, 7 derniers jours
 python src/consolidate.py --all    # reconstruction complète
 python src/export_site.py          # construit site/articles.json pour la page
 python src/classify.py             # répartition par thème, genre et lieu
-python src/insights.py             # construit site/insights.json pour les analyses
-python -m pytest tests/ -v         # 50 tests, aucun accès réseau
+python src/insights.py             # construit site/insights.json pour le questionnaire
+python -m pytest tests/ -v         # 53 tests, aucun accès réseau
 ```
 
 Lire la table avec DuckDB, sans rien installer d'autre :
@@ -286,6 +293,7 @@ ORDER BY articles DESC;
 ```
 config/sources.yml        catalogue des 70 flux, avec le périmètre de chacun
 config/themes.yml         grille de thèmes, genres et lieux, modifiable sans code
+config/questions.yml      acteurs suivis et problèmes du quotidien, modifiables sans code
 src/sources.py            lecture et validation du catalogue
 src/normalize.py          URL canoniques, nettoyage du texte, jours malgaches
 src/collect.py            interrogation des flux
@@ -294,10 +302,10 @@ src/consolidate.py        brut → table
 src/check_sources.py      rapport de santé
 src/classify.py           thème, genre et lieu de chaque article
 src/export_site.py        données de la page de consultation
-src/insights.py           analyses : sujets, baromètre, couverture, régions, rythme
+src/insights.py           le questionnaire : questions, réponses, pistes de réflexion
 site/index.html           la page de consultation (son JSON est régénéré)
-site/analyses.html        la page d'analyses (son JSON est régénéré)
-tests/                    50 tests, sur des flux d'exemple
+site/analyses.html        la page du questionnaire (son JSON est régénéré)
+tests/                    53 tests, sur des flux d'exemple
 docs/DECISIONS.md         chaque choix de méthode, daté et motivé
 docs/sources_health.md    rapport de santé, réécrit chaque semaine
 data/raw/                 observations brutes, immuables

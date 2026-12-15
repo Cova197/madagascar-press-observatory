@@ -23,6 +23,7 @@ on:
       - "src/classify.py"
       - "src/insights.py"
       - "config/themes.yml"
+      - "config/questions.yml"
       - ".github/workflows/site.yml"
   workflow_dispatch:
 

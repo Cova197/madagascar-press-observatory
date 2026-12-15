@@ -651,3 +651,58 @@ def test_shared_story_needs_two_outlets(grille):
     assert suj["nb_sujets"] == 1
     sujet = suj["sujets"][0]
     assert sujet["redactions"] == ["A", "B"] and sujet["n"] == 3
+
+
+def questions_test(acteurs=(), quotidien=()):
+    from classify import _pattern
+    return {"acteurs": [(nom, _pattern(mots)) for nom, mots in acteurs],
+            "quotidien": [(nom, _pattern(mots)) for nom, mots in quotidien]}
+
+
+def question(resultat, cle):
+    return next(q for q in resultat["questionnaire"] if q["id"] == cle)
+
+
+def test_questionnaire_says_when_it_cannot_answer_yet(grille):
+    from datetime import datetime as dt, timezone as tz
+    from insights import build
+    lignes = []
+    for jour in jours_depuis("2026-12-02", 7):
+        lignes += [("A", jour, "Député à Antsirabe")] * 4 + [("B", jour, "Barea en finale")] * 4
+    resultat = build(table_test(grille, lignes), dt(2026, 12, 9, 12, tzinfo=tz.utc), grille,
+                     questions=questions_test())
+    evolution = question(resultat, "evolution")
+    assert not evolution["disponible"]
+    assert "16 décembre" in evolution["reponse"][0], "la page dit quand la réponse arrivera"
+    assert not question(resultat, "etranger")["disponible"], "aucun média étranger"
+    assert question(resultat, "themes")["disponible"]
+    assert all(q["reflexion"] == [] for q in resultat["questionnaire"] if not q["disponible"])
+
+
+def test_actors_are_counted_and_silences_named(grille):
+    from datetime import datetime as dt, timezone as tz
+    from insights import build
+    frame = table_test(grille, [
+        ("A", "2026-12-08", "La Jirama annonce des délestages"),
+        ("B", "2026-12-08", "Délestages : la Jirama s'explique"),
+        ("A", "2026-12-08", "Barea en finale"),
+    ])
+    questions = questions_test(
+        acteurs=[("La Jirama", ["jirama"]), ("Le Sénat", ["sénat"])],
+        quotidien=[("Électricité", ["délestage*"]), ("École", ["école*"])],
+    )
+    resultat = build(frame, dt(2026, 12, 9, 12, tzinfo=tz.utc), grille, questions=questions)
+    acteurs = question(resultat, "acteurs")
+    assert [(c["label"], c["n"], c["redactions"]) for c in acteurs["chiffres"]] == [
+        ("La Jirama", 2, 2), ("Le Sénat", 0, 0)]
+    assert "la Jirama (2 articles, 2 rédactions)" in acteurs["reponse"][0]
+    assert acteurs["reponse"][1] == "Aucun article ne cite le Sénat.", "un silence est signalé"
+
+
+def test_mentions_ignore_words_far_into_the_excerpt():
+    import pandas as pd
+    from classify import _pattern
+    from insights import _cherche, DEBUT_EXTRAIT
+    f = pd.DataFrame({"title": ["Accident sur la RN7", "Hôpital de Befelatanana"],
+                      "summary": ["x" * DEBUT_EXTRAIT + " transporté à l'hôpital", ""]})
+    assert _cherche(f, _pattern(["hôpital"])) == [False, True]
