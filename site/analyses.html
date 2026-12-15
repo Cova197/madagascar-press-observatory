@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analyses · Observatoire de la presse malgache</title>
+<meta name="claude:search" content="Page d'analyses de l'observatoire de la presse malgache, recalculée après chaque collecte : résumé de la semaine en quelques phrases, sujets repris par plusieurs rédactions, baromètre des thèmes avec évolution d'une semaine sur l'autre, couverture des thèmes par rédaction avec angles morts, régions citées et absentes, rythme de publication de chaque rédaction.">
+<style>
+  :root{
+    --encre:#1a1a1a; --gris:#6b6b6b; --gris-pale:#9a9a9a;
+    --trait:#e4e1dd; --fond:#faf9f7; --carte:#ffffff;
+    --accent:#8c2f1e; --accent-pale:#f5ebe8; --vide:#efece8;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --encre:#eceae7; --gris:#a3a09c; --gris-pale:#787572;
+      --trait:#332f2c; --fond:#141312; --carte:#1c1a19;
+      --accent:#d4725c; --accent-pale:#2a1d19; --vide:#262321;
+    }
+  }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--fond);color:var(--encre);
+    font:16px/1.55 ui-serif,Georgia,"Times New Roman",serif;}
+  .sans,table,.note,.badge,nav,.chiffre{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+  header{border-bottom:1px solid var(--trait);background:var(--carte);padding:22px 20px 16px}
+  .wrap{max-width:900px;margin:0 auto}
+  h1{margin:0 0 3px;font-size:21px;letter-spacing:-.2px}
+  nav{font-size:13px;margin-top:10px;display:flex;gap:16px}
+  nav a{color:var(--gris);text-decoration:none}
+  nav a.ici{color:var(--accent);font-weight:600}
+  nav a:hover{color:var(--accent)}
+  .sous{font-size:12.5px;color:var(--gris);font-family:ui-sans-serif,system-ui,sans-serif}
+  .sous b{color:var(--accent);font-weight:600}
+  .age{display:none;margin-top:11px;padding:8px 11px;border-radius:5px;
+    font-family:ui-sans-serif,system-ui,sans-serif;font-size:12.5px;line-height:1.45}
+  .age.tiede{display:block;background:var(--accent-pale);color:var(--accent)}
+  .age.froid{display:block;background:var(--accent);color:#fff}
+  main{max-width:900px;margin:0 auto;padding:8px 20px 40px}
+  section{padding:26px 0 8px;border-bottom:1px solid var(--trait)}
+  section:last-of-type{border-bottom:0}
+  h2{font-size:19px;margin:0 0 4px}
+  .note{font-size:12.5px;color:var(--gris);margin:0 0 14px;line-height:1.5}
+  .attente{font-size:13px;background:var(--accent-pale);color:var(--accent);
+    padding:8px 11px;border-radius:5px;margin:0 0 14px}
+  ul.bref{margin:6px 0 10px;padding-left:20px}
+  ul.bref li{margin:0 0 8px;font-size:16.5px;line-height:1.5}
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  th{font-weight:600;text-align:left;color:var(--gris);font-size:11.5px;
+    padding:4px 6px;border-bottom:1px solid var(--trait)}
+  td{padding:5px 6px;border-bottom:1px solid var(--trait);vertical-align:middle}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .barre{height:10px;border-radius:0 4px 4px 0;background:var(--accent);min-width:1px}
+  .piste{width:100%;max-width:220px}
+  .etincelle{display:flex;align-items:flex-end;gap:2px;height:22px}
+  .etincelle i{flex:1 1 0;max-width:7px;background:var(--accent);border-radius:2px 2px 0 0;min-height:1px;opacity:.85}
+  .etincelle i.zero{background:var(--trait)}
+  .etincelle i.dim{background:var(--gris-pale)}
+  .badge{display:inline-block;font-size:11px;padding:1.5px 7px;border-radius:3px;white-space:nowrap}
+  .b-hausse{background:var(--accent);color:#fff}
+  .b-baisse{border:1px solid var(--accent);color:var(--accent)}
+  .b-stable,.b-peu{color:var(--gris)}
+  .sujet{padding:12px 0;border-bottom:1px solid var(--trait)}
+  .sujet:last-child{border-bottom:0}
+  .sujet .titre{font-size:16.5px;font-weight:600;line-height:1.35;margin:0 0 4px}
+  .sujet .meta{font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;color:var(--gris)}
+  .sujet .meta b{color:var(--accent)}
+  details{margin-top:6px;font-family:ui-sans-serif,system-ui,sans-serif;font-size:13px}
+  summary{cursor:pointer;color:var(--accent)}
+  details ul{margin:6px 0 0;padding-left:18px}
+  details li{margin:0 0 4px}
+  details a{color:inherit}
+  .media{color:var(--accent);font-weight:600}
+  .carte-chaleur td.c{text-align:center;font-variant-numeric:tabular-nums;border:2px solid var(--fond)}
+  .carte-chaleur td.c.mort{outline:2px solid var(--accent);outline-offset:-3px;font-weight:700;color:var(--accent)}
+  .carte-chaleur td.c.fort{font-weight:700}
+  .carte-chaleur th{text-align:center;vertical-align:bottom}
+  .carte-chaleur th:first-child{text-align:left}
+  .defile{overflow-x:auto}
+  .legende{font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;color:var(--gris);margin:8px 0 14px}
+  .legende span{display:inline-block;width:12px;height:12px;vertical-align:-2px;margin-right:4px;border-radius:2px}
+  .chiffre{font-size:13px;color:var(--gris)}
+  footer{max-width:900px;margin:0 auto;padding:0 20px 50px;
+    font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;color:var(--gris);line-height:1.6}
+  footer hr{border:0;border-top:1px solid var(--trait);margin:0 0 16px}
+  footer a{color:var(--accent)}
+  .vide-msg{color:var(--gris);font-family:ui-sans-serif,system-ui,sans-serif;font-size:14px;padding:30px 0}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Observatoire de la presse malgache</h1>
+    <div class="sous" id="entete">chargement…</div>
+    <nav><a href="./">Articles</a><a href="analyses.html" class="ici">Analyses</a></nav>
+    <div class="age" id="age"></div>
+  </div>
+</header>
+
+<main id="contenu">
+  <div class="vide-msg">chargement des analyses…</div>
+</main>
+
+<footer>
+  <hr>
+  <p>Ces analyses sont recalculées automatiquement après chaque collecte, à partir des
+  thèmes, genres et lieux attribués par mots-clés à chaque article. Ces étiquettes se
+  trompent sur environ un article sur dix : les chiffres montrent les grands mouvements,
+  pas les nuances. Méthode détaillée dans
+  <a href="https://github.com/Cova197/madagascar-press-observatory/blob/main/docs/DECISIONS.md">docs/DECISIONS.md</a> (D-15).</p>
+  <p id="pied"></p>
+</footer>
+
+<script>
+(function(){
+  var M=['janvier','février','mars','avril','mai','juin','juillet','août',
+         'septembre','octobre','novembre','décembre'];
+  var J=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
+  function echap(s){
+    return String(s).replace(/[&<>"]/g,function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});
+  }
+  function jour(d){
+    var p=d.split('-'); var n=parseInt(p[2],10);
+    return (n===1?'1er':n)+' '+M[parseInt(p[1],10)-1];
+  }
+  function jourCourt(d){
+    var p=d.split('-'), t=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));
+    return J[t.getUTCDay()]+' '+parseInt(p[2],10);
+  }
+  function dimanche(d){
+    var p=d.split('-'); return new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).getUTCDay()===0;
+  }
+  function pct(x){
+    var v=100*x; return (v>=10||v===0? v.toFixed(0) : v.toFixed(1)).replace('.',',')+' %';
+  }
+  function voyantFraicheur(extraction){
+    var el=document.getElementById('age');
+    var m=/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(extraction||'');
+    if(!m) return;
+    var h=(Date.now()-Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5]))/3600000;
+    if(h<12 || !isFinite(h)) return;
+    var age = h<48 ? Math.round(h)+' heures' : Math.round(h/24)+' jours';
+    el.className = h<36 ? 'age tiede' : 'age froid';
+    el.innerHTML = '<b>Données vieilles de '+age+'.</b> La collecte automatique '
+      +'a pris du retard : ces analyses ne voient pas les articles parus depuis.';
+  }
+  // Petites barres quotidiennes. Les dimanches sont grisés : les quotidiens
+  // malgaches ne paraissent pas ce jour-là, un creux n'y dit rien.
+  function etincelle(valeurs,jours,etiquette){
+    var max=Math.max.apply(null,valeurs.concat([1]));
+    return '<div class="etincelle" role="img" aria-label="'+echap(etiquette)+'">'+valeurs.map(function(v,i){
+      var cls=v===0?'zero':(dimanche(jours[i])?'dim':'');
+      return '<i class="'+cls+'" style="height:'+Math.max(4,Math.round(100*v/max))+'%" title="'
+        +jourCourt(jours[i])+' : '+v+(v>1?' articles':' article')+'"></i>';
+    }).join('')+'</div>';
+  }
+
+  function enBref(d){
+    if(!d.en_bref.length) return '';
+    return '<section><h2>En bref</h2><p class="note">Écrit automatiquement à partir des chiffres '
+      +'ci-dessous. Une phrase n\'apparaît que si les données la justifient.</p><ul class="bref">'
+      +d.en_bref.map(function(p){return '<li>'+echap(p)+'</li>';}).join('')+'</ul></section>';
+  }
+
+  function sujets(d){
+    var s=d.sujets, h='<section><h2>Les sujets de la semaine</h2>'
+      +'<p class="note">Les événements traités par au moins deux rédactions, du '
+      +jour(s.periode[0])+' à aujourd\'hui. '+s.nb_sujets+' sujets repris, '
+      +s.repris+' articles sur '+s.articles+'. Les articles sont rapprochés par les mots de '
+      +'leur titre et du début de leur extrait : deux récits très différents d\'un même fait '
+      +'peuvent manquer, deux articles qui partagent des noms propres peuvent être réunis à tort.</p>';
+    if(!s.sujets.length) return h+'<p class="vide-msg">Aucun sujet repris par deux rédactions cette semaine.</p></section>';
+    s.sujets.forEach(function(g){
+      h+='<div class="sujet"><p class="titre">'+echap(g.titre)+'</p>'
+        +'<div class="meta"><b>'+g.redactions.length+' rédactions</b> · '+g.n+' articles · '
+        +echap(g.theme)+' · '+(g.du===g.au?jour(g.du):'du '+jour(g.du)+' au '+jour(g.au))+'</div>'
+        +'<details><summary>'+g.redactions.map(echap).join(', ')+'</summary><ul>'
+        +g.articles.map(function(a){
+          return '<li><span class="media">'+echap(a.o)+'</span> · '+jour(a.d)+' · '
+            +'<a href="'+echap(a.u)+'" target="_blank" rel="noopener noreferrer">'+echap(a.t)+'</a></li>';
+        }).join('')+'</ul></details></div>';
+    });
+    return h+'</section>';
+  }
+
+  function barometre(d){
+    var b=d.barometre;
+    if(!b.disponible) return '';
+    var h='<section><h2>Baromètre des thèmes</h2>'
+      +'<p class="note">Part de chaque thème parmi les '+b.articles+' articles d\'actualité du '
+      +jour(b.semaine[0])+' au '+jour(b.semaine[1])+' (sept derniers jours complets). '
+      +'Les barres de droite montrent chaque jour depuis le '+jour(b.jours[0])+' ; les dimanches sont en gris.</p>';
+    if(!b.comparaison){
+      h+='<p class="attente sans">Il faut deux semaines complètes pour dire si un thème monte ou baisse. '
+        +'La comparaison s\'affichera ici à partir du '+jour(b.comparaison_des_le)+', si la collecte continue sans interruption.</p>';
+    } else {
+      h+='<p class="note">Comparé au '+jour(b.semaine_avant[0])+'–'+jour(b.semaine_avant[1])
+        +' ('+b.articles_avant+' articles). « En hausse » ou « en baisse » seulement si l\'écart est net : '
+        +'au moins '+d.meta.seuils.tendance_min+' articles, une part multipliée ou divisée par '
+        +String(d.meta.seuils.tendance_rapport).replace('.',',')+' et un test statistique concluant.</p>';
+    }
+    var max=Math.max.apply(null,b.themes.map(function(l){return l.part;}).concat([0.0001]));
+    h+='<div class="defile"><table><thead><tr><th>Thème</th><th>Part</th><th class="num">%</th>'
+      +'<th class="num">Articles</th>'+(b.comparaison?'<th>Évolution</th>':'')+'<th>Chaque jour</th></tr></thead><tbody>';
+    var mots={hausse:'en hausse',baisse:'en baisse',stable:'stable',peu:'trop peu'};
+    b.themes.forEach(function(l){
+      var evo='';
+      if(b.comparaison){
+        evo='<td><span class="badge b-'+l.tendance+'" title="Semaine d\'avant : '+pct(l.part_avant)
+          +' ('+l.n_avant+' articles)">'+(l.tendance==='hausse'?'↑ ':l.tendance==='baisse'?'↓ ':'')
+          +mots[l.tendance]+'</span> <span class="chiffre">'+pct(l.part_avant)+' avant</span></td>';
+      }
+      h+='<tr><td>'+echap(l.theme)+'</td>'
+        +'<td class="piste"><div class="barre" style="width:'+(100*l.part/max).toFixed(1)+'%" title="'
+        +echap(l.theme)+' : '+pct(l.part)+'"></div></td>'
+        +'<td class="num">'+pct(l.part)+'</td><td class="num">'+l.n+'</td>'+evo
+        +'<td>'+etincelle(l.jours,b.jours,l.theme+', articles par jour')+'</td></tr>';
+    });
+    return h+'</tbody></table></div></section>';
+  }
+
+  function couverture(d){
+    var c=d.couverture;
+    if(!c.disponible) return '';
+    var h='<section><h2>Ce que chaque rédaction couvre</h2>'
+      +'<p class="note">Part de chaque thème dans l\'actualité de chaque rédaction, du '
+      +jour(c.periode[0])+' au '+jour(c.periode[1])+' ('+c.nb_jours+' jours, '+c.articles+' articles). '
+      +'Une case <b>encadrée</b> est un angle mort : aucun article, alors qu\'au rythme des autres '
+      +'rédactions on en attendrait au moins '+d.meta.seuils.angle_mort_attendu+'. '
+      +'Un chiffre en gras est une spécialité : une part au moins double de celle de l\'ensemble.</p>';
+    if(!c.profils.length){
+      h+='<p class="attente sans">Aucune rédaction n\'a encore '+d.meta.seuils.profil_min+' articles d\'actualité.</p>';
+    } else {
+      var max=0;
+      c.profils.forEach(function(p){p.themes.forEach(function(x){max=Math.max(max,x.part);});});
+      Object.keys(c.parts_ensemble).forEach(function(t){max=Math.max(max,c.parts_ensemble[t]);});
+      function cellule(x,mort,fort,titre){
+        var a=max? x/max : 0;
+        var fond = x===0 ? 'var(--vide)'
+          : 'color-mix(in srgb, var(--accent) '+Math.round(12+68*a)+'%, var(--carte))';
+        var clair = a>0.55;
+        return '<td class="c'+(mort?' mort':'')+(fort?' fort':'')+'" style="background:'+fond
+          +(clair?';color:#fff':'')+'" title="'+echap(titre)+'">'+pct(x)+'</td>';
+      }
+      h+='<div class="defile"><table class="carte-chaleur"><thead><tr><th>Thème</th>'
+        +c.profils.map(function(p){return '<th>'+echap(p.redaction)+'<br><span class="chiffre">'+p.n+' art.</span></th>';}).join('')
+        +'<th>Ensemble</th></tr></thead><tbody>';
+      d.meta.themes.forEach(function(t){
+        h+='<tr><td>'+echap(t)+'</td>';
+        c.profils.forEach(function(p){
+          var x=p.themes.filter(function(y){return y.theme===t;})[0]||{part:0,n:0};
+          var mort=p.angles_morts.some(function(y){return y.theme===t;});
+          var fort=p.specialites.some(function(y){return y.theme===t;});
+          h+=cellule(x.part,mort,fort,p.redaction+', '+t+' : '+x.n+' articles ('+pct(x.part)+')'
+            +(mort?' — angle mort':'')+(fort?' — spécialité':''));
+        });
+        var e=c.parts_ensemble[t]||0;
+        h+=cellule(e,false,false,'Ensemble, '+t+' : '+pct(e))+'</tr>';
+      });
+      h+='</tbody></table></div>';
+    }
+    if(c.trop_peu.length){
+      h+='<p class="note">Trop peu d\'articles pour un profil (moins de '+d.meta.seuils.profil_min+') : '
+        +c.trop_peu.map(function(x){return echap(x.redaction)+' ('+x.n+')';}).join(', ')+'.</p>';
+    }
+    return h+'</section>';
+  }
+
+  function regions(d){
+    var c=d.couverture;
+    if(!c.disponible) return '';
+    var h='<section><h2>Les régions dans la presse</h2>'
+      +'<p class="note">Nombre d\'articles d\'actualité qui nomment chaque région (son nom, ses villes '
+      +'ou ses districts), du '+jour(c.periode[0])+' au '+jour(c.periode[1])+'. Un article qui nomme '
+      +'deux régions compte pour les deux. '
+      +(c.capitale?pct(c.capitale.part)+' des articles nomment Antananarivo, ':'')
+      +pct(c.part_hors_capitale)+' une autre région.</p>';
+    var max=Math.max.apply(null,c.regions.map(function(r){return r.n;}).concat([1]));
+    h+='<div class="defile"><table><thead><tr><th>Région</th><th>Articles</th><th class="num">Nombre</th>'
+      +'<th class="num">Rédactions</th></tr></thead><tbody>';
+    c.regions.filter(function(r){return r.n>0;}).forEach(function(r){
+      h+='<tr><td>'+echap(r.region)+'</td><td class="piste"><div class="barre" style="width:'
+        +(100*r.n/max).toFixed(1)+'%" title="'+echap(r.region)+' : '+r.n+' articles"></div></td>'
+        +'<td class="num">'+r.n+'</td><td class="num">'+r.redactions+'</td></tr>';
+    });
+    h+='</tbody></table></div>';
+    if(c.regions_absentes.length){
+      h+='<p class="note"><b>Aucun article</b> sur la période : '
+        +c.regions_absentes.map(echap).join(', ')+'.</p>';
+    }
+    return h+'</section>';
+  }
+
+  function rythme(d){
+    var r=d.rythme;
+    if(!r.disponible) return '';
+    var h='<section><h2>Rythme de publication</h2>'
+      +'<p class="note">Articles publiés chaque jour par chaque rédaction depuis le '+jour(r.jours[0])
+      +'. Les quotidiens malgaches ne paraissent pas le dimanche. Les premiers jours peuvent être '
+      +'incomplets pour certaines rédactions : la première collecte n\'a vu que ce que les flux '
+      +'contenaient encore.</p>';
+    h+='<div class="defile"><table><thead><tr><th>Rédaction</th><th>Chaque jour</th><th class="num">Par jour</th>'
+      +'<th class="num">Dernier article</th></tr></thead><tbody>';
+    r.redactions.forEach(function(l){
+      h+='<tr><td>'+echap(l.redaction)+(l.silence?' <span class="badge b-hausse" title="Publie d\'habitude chaque jour">muette</span>':'')+'</td>'
+        +'<td>'+etincelle(l.jours,r.jours,l.redaction+', articles par jour')+'</td>'
+        +'<td class="num">'+String(l.moyenne).replace('.',',')+'</td>'
+        +'<td class="num">'+jour(l.dernier)+'</td></tr>';
+    });
+    return h+'</tbody></table></div></section>';
+  }
+
+  fetch('insights.json').then(function(r){return r.json();}).then(function(d){
+    var m=d.meta;
+    document.getElementById('entete').innerHTML = '<b>'+m.articles_en_base+' articles</b> · série depuis le '
+      +(m.serie_debut?jour(m.serie_debut):'—')+' · '+m.jours_complets+' jours complets · données du '+echap(m.extraction);
+    document.getElementById('pied').textContent='Analyses recalculées le '+m.genere
+      +', après la collecte du '+m.extraction+'.';
+    voyantFraicheur(m.extraction);
+    document.getElementById('contenu').innerHTML =
+      enBref(d)+sujets(d)+barometre(d)+couverture(d)+regions(d)+rythme(d);
+  }).catch(function(){
+    document.getElementById('contenu').innerHTML='<div class="vide-msg">Les analyses n\'ont pas pu être chargées.</div>';
+  });
+})();
+</script>
+</body>
+</html>

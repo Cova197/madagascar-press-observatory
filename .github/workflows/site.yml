@@ -21,6 +21,7 @@ on:
       - "site/**"
       - "src/export_site.py"
       - "src/classify.py"
+      - "src/insights.py"
       - "config/themes.yml"
       - ".github/workflows/site.yml"
   workflow_dispatch:
@@ -52,6 +53,11 @@ jobs:
 
       - name: Construire les données du site
         run: python src/export_site.py
+
+      # Les analyses (site/analyses.html) sont recalculées ici, donc après
+      # chaque collecte, comme le reste du site (D-15).
+      - name: Recalculer les analyses
+        run: python src/insights.py
 
       - uses: actions/configure-pages@v5
 

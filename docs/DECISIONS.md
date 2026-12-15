@@ -426,3 +426,78 @@ versions de la grille sans que rien ne le signale. C'est D-04 appliquée aux
 centaines d'articles d'un coup. `python src/classify.py` affiche la
 répartition complète : la relancer avant et après une modification montre
 immédiatement ce qu'elle change.
+
+---
+
+## D-15 — Des analyses recalculées après chaque collecte, qui disent quand les données ne suffisent pas
+
+**2026-12-15**
+
+**Question.** Comment l'observatoire peut-il produire seul des informations
+utiles, et pas seulement une liste d'articles ?
+
+**Décision.** Une page d'analyses (`site/analyses.html`), nourrie par
+`src/insights.py`, qui tourne dans le workflow Site juste après l'export des
+articles. Comme le site se reconstruit après chaque collecte réussie, les
+analyses suivent sans rien toucher à la collecte. Leur fichier
+(`site/insights.json`) n'est pas versionné, pour la même raison que
+`site/articles.json` (D-04).
+
+Cinq analyses, toutes calculées sur les étiquettes de D-14 :
+
+- **les sujets de la semaine** : les événements traités par au moins deux
+  rédactions sur les sept derniers jours. Deux articles de rédactions
+  différentes, à deux jours d'écart au plus, sont reliés quand ils partagent
+  assez de mots (au moins 20 % de leurs mots du titre et du début de
+  l'extrait, ou 15 % avec deux mots communs dans le titre) ; un sujet est un
+  groupe d'articles reliés de proche en proche ;
+- **le baromètre des thèmes** : la part de chaque thème dans l'actualité des
+  sept derniers jours complets, et son évolution par rapport aux sept jours
+  d'avant ;
+- **la couverture par rédaction** : la part de chaque thème chez chaque
+  rédaction, ses spécialités et ses angles morts ;
+- **les régions** : combien d'articles nomment chaque région, et lesquelles
+  n'apparaissent jamais ;
+- **le rythme** : combien chaque rédaction publie par jour, et si une
+  rédaction qui publie d'habitude chaque jour s'est tue.
+
+Une courte liste de phrases (« En bref ») résume ces chiffres en tête de
+page. Chaque phrase n'est écrite que si la condition qui la rend vraie est
+remplie.
+
+**Dire ce que les données permettent, et pas plus.** Une série de quelques
+jours ne dit presque rien d'une tendance, et une page qui afficherait des
+flèches dès le troisième jour fabriquerait des tendances avec du bruit. Les
+garde-fous sont écrits dans le code et affichés sur la page :
+
+- la série commence au premier jour qui atteint le quart du volume médian :
+  le premier jour de la table n'est souvent vu qu'à moitié ;
+- le jour en cours est incomplet et n'entre dans aucune comparaison ;
+- l'évolution d'un thème n'est calculée qu'avec deux semaines complètes. Avant,
+  la page dit à partir de quelle date elle le sera ;
+- un thème n'est dit « en hausse » ou « en baisse » que si l'écart passe un
+  test de deux proportions (|z| ≥ 2), porte sur au moins cinq articles, et
+  multiplie ou divise la part par au moins 1,5 ;
+- un « angle mort » n'est signalé que si, au rythme des autres rédactions, on
+  attendrait au moins trois articles sur ce thème et qu'il n'y en a aucun ;
+- un profil de rédaction n'est dressé qu'à partir de trente articles
+  d'actualité, sur les trente derniers jours complets.
+
+On compare des parts et non des nombres d'articles : une collecte sautée par
+GitHub (D-13) fait baisser tous les comptes d'un coup, pas les parts.
+
+**Écarté pour l'instant : les embeddings pour rapprocher les articles.** D-10
+les prévoit pour l'étude des reprises. Ils demanderaient d'installer un modèle
+à chaque déploiement du site. La comparaison de mots trouve déjà les grandes
+affaires de la semaine (sur la première semaine : la mise en accusation
+d'Andry Rajoelina, reprise par cinq rédactions, les sanctions contre 49
+magistrats, par quatre) ; elle manque les récits d'un même fait écrits avec des
+mots différents, et peut réunir à tort deux articles qui partagent des noms
+propres. Les embeddings la remplaceront le moment venu, sans changer la page.
+
+**Conséquence acceptée.** Les étiquettes se trompent sur environ un article sur
+dix (D-14) : les analyses montrent les grands mouvements, pas les nuances.
+Les premiers jours d'une rédaction peuvent aussi être incomplets, la première
+collecte n'ayant vu que ce que les flux contenaient encore (Newsmada en
+décembre 2026) : son rythme et son profil s'en ressentent jusqu'à ce que la
+série s'allonge.

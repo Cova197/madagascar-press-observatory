@@ -526,3 +526,128 @@ def test_real_grid_loads():
     assert len(set(grid.theme_names)) == 15
     assert all(theme.pattern is not None for theme in grid.themes)
     assert len(grid.places) >= 23   # Antananarivo et les régions
+
+
+# ───────────────────────────── analyses (D-15) ──────────────────────────────
+#
+# Les analyses tournent sur une petite table écrite ici, étiquetée avec la
+# grille de test. Ce qui est vérifié, ce sont les garde-fous : rien n'est
+# annoncé comme une tendance tant que les données ne le permettent pas.
+
+def table_test(grille, lignes):
+    """Une table étiquetée à partir de (rédaction, jour, titre[, extrait])."""
+    import pandas as pd
+    from classify import add_labels
+    from datetime import datetime as dt, timezone as tz
+    rows = []
+    for i, ligne in enumerate(lignes):
+        outlet, jour, titre = ligne[:3]
+        extrait = ligne[3] if len(ligne) > 3 else ""
+        moment = dt.fromisoformat(jour + "T09:00:00").replace(tzinfo=tz.utc)
+        rows.append({
+            "outlet": outlet, "day_mg": jour, "title": titre, "summary": extrait,
+            "url": f"https://x.mg/{i}", "sections": [], "feed_categories": [],
+            "kind": "press", "editorial": True,
+            "published_utc": moment, "last_seen_utc": moment,
+        })
+    return add_labels(pd.DataFrame(rows), grille)
+
+
+def jours_depuis(debut, n):
+    from datetime import date, timedelta
+    d = date.fromisoformat(debut)
+    return [(d + timedelta(days=i)).isoformat() for i in range(n)]
+
+
+def test_tendance_needs_enough_articles_and_a_clear_gap():
+    from insights import tendance
+    assert tendance(3, 50, 1, 50) == "peu", "trop peu d'articles pour conclure"
+    assert tendance(20, 100, 5, 100) == "hausse"
+    assert tendance(5, 100, 20, 100) == "baisse"
+    assert tendance(11, 100, 9, 100) == "stable", "un petit écart n'est pas une tendance"
+
+
+def test_series_starts_at_first_full_day_and_skips_today(grille):
+    from insights import serie
+    lignes = [("A", "2026-12-01", "Député")]                       # jour à moitié vu
+    for jour in jours_depuis("2026-12-02", 4):
+        lignes += [("A", jour, "Député")] * 10
+    frame = table_test(grille, lignes)
+    s = serie(frame, aujourd_hui="2026-12-05")
+    assert s["debut"] == "2026-12-02"
+    assert s["jours"] == ["2026-12-02", "2026-12-03", "2026-12-04"], "le jour en cours est incomplet"
+
+
+def test_barometer_waits_for_two_full_weeks(grille):
+    from datetime import datetime as dt, timezone as tz
+    from insights import build
+    lignes = []
+    for jour in jours_depuis("2026-12-01", 8):
+        lignes += [("A", jour, "Député élu"), ("A", jour, "Budget voté"), ("B", jour, "Jirama")]
+    frame = table_test(grille, lignes)
+    resultat = build(frame, dt(2026, 12, 9, 12, tzinfo=tz.utc), grille)
+    baro = resultat["barometre"]
+    assert baro["comparaison"] is False
+    assert baro["comparaison_des_le"] == "2026-12-15"
+    assert all("tendance" not in ligne for ligne in baro["themes"])
+    assert any("trop courte" in p for p in resultat["en_bref"])
+    assert not any("hausse" in p for p in resultat["en_bref"])
+
+
+def test_barometer_flags_a_clear_rise(grille):
+    from datetime import datetime as dt, timezone as tz
+    from insights import build
+    lignes = []
+    jours = jours_depuis("2026-12-01", 14)
+    for i, jour in enumerate(jours):
+        lignes += [("A", jour, "Budget voté")] * 4
+        # L'énergie passe d'un article par jour à cinq la deuxième semaine.
+        lignes += [("A", jour, "Jirama délestage")] * (1 if i < 7 else 5)
+    frame = table_test(grille, lignes)
+    resultat = build(frame, dt(2026, 12, 15, 12, tzinfo=tz.utc), grille)
+    baro = {l["theme"]: l for l in resultat["barometre"]["themes"]}
+    assert resultat["barometre"]["comparaison"] is True
+    assert baro["Énergie"]["tendance"] == "hausse"
+    assert baro["Économie"]["tendance"] in {"baisse", "stable"}
+    assert any("hausse" in p and "énergie" in p for p in resultat["en_bref"])
+
+
+def test_blind_spot_and_missing_regions(grille, monkeypatch):
+    import insights
+    from datetime import datetime as dt, timezone as tz
+    monkeypatch.setattr(insights, "PROFIL_MIN", 10)
+    lignes = []
+    for jour in jours_depuis("2026-12-01", 5):
+        lignes += [("A", jour, "Député à Antsirabe"), ("A", jour, "Jirama"), ("A", jour, "Budget")]
+        lignes += [("B", jour, "Député"), ("B", jour, "Budget"), ("B", jour, "Budget")]
+    frame = table_test(grille, lignes)
+    couv = insights.build(frame, dt(2026, 12, 6, 12, tzinfo=tz.utc), grille)["couverture"]
+    profils = {p["redaction"]: p for p in couv["profils"]}
+    # B ne parle jamais d'énergie alors qu'au rythme de l'ensemble on attendrait
+    # 2,5 articles : sous le seuil de 3, ce n'est pas encore un angle mort.
+    assert profils["B"]["angles_morts"] == []
+    monkeypatch.setattr(insights, "ANGLE_MORT_ATTENDU", 2.0)
+    couv = insights.build(frame, dt(2026, 12, 6, 12, tzinfo=tz.utc), grille)["couverture"]
+    profils = {p["redaction"]: p for p in couv["profils"]}
+    assert [a["theme"] for a in profils["B"]["angles_morts"]] == ["Énergie"]
+    regions = {r["region"]: r["n"] for r in couv["regions"]}
+    assert regions == {"Vakinankaratra": 5, "Diana": 0}
+    assert couv["regions_absentes"] == ["Diana"]
+
+
+def test_shared_story_needs_two_outlets(grille):
+    from datetime import datetime as dt, timezone as tz
+    from insights import build
+    frame = table_test(grille, [
+        ("A", "2026-12-08", "Rajoelina mise en accusation votée par les députés",
+         "Assemblée nationale Tsimbazaza haute cour justice"),
+        ("B", "2026-12-08", "Mise en accusation de Rajoelina adoptée par les députés",
+         "Assemblée nationale haute cour justice vote"),
+        ("A", "2026-12-08", "Rajoelina mise en accusation, la suite à Tsimbazaza",
+         "Assemblée nationale haute cour justice"),
+        ("C", "2026-12-08", "Coupe de football à Mahajanga", "Barea victoire"),
+    ])
+    suj = build(frame, dt(2026, 12, 9, 12, tzinfo=tz.utc), grille)["sujets"]
+    assert suj["nb_sujets"] == 1
+    sujet = suj["sujets"][0]
+    assert sujet["redactions"] == ["A", "B"] and sujet["n"] == 3

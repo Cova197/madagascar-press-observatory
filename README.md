@@ -2,13 +2,18 @@
 
 **Consulter les articles : https://cova197.github.io/madagascar-press-observatory/**
 
+**Lire les analyses : https://cova197.github.io/madagascar-press-observatory/analyses.html**
+
 
 **What this is.** A self-running observatory of the Malagasy press. It reads
 51 RSS/Atom feeds from 14 outlets on eight scheduled runs a day, deduplicates articles
 across general and section feeds, and stores them as an immutable raw log plus
 a derived Parquet table. Everything runs on GitHub Actions — no server, no
 machine to keep awake. Each article is labelled
-with a topic, a genre and a place from an editable keyword grid. Further
+with a topic, a genre and a place from an editable keyword grid, and an
+analysis page, recomputed after every run, shows the stories picked up by
+several outlets, how topics move week to week, each outlet's blind spots and
+the regions nobody covers. Further
 natural-language processing (topic discovery, semantic search) builds on this base. Code and documentation
 are in French, matching the language of the press it observes.
 
@@ -55,13 +60,14 @@ collecte a été construite d'abord, et solidement, avant toute analyse.
 |---|---|
 | Catalogue des sources (70 flux déclarés, 51 actifs) | fait |
 | Collecte, déduplication, stockage | fait, en production |
-| Tests (44, sans réseau) | fait |
+| Tests (50, sans réseau) | fait |
 | Automatisation GitHub Actions | fait, 8 créneaux par jour |
 | Rapport de santé des flux, avec mesure de fraîcheur | fait |
 | Page de consultation (recherche, filtres) | fait |
 | Embeddings et découverte de thèmes | à venir |
 | Classification par thème, genre et lieu (mots-clés) | fait |
 | Recherche sémantique | à venir |
+| Analyses automatiques (sujets repris, baromètre, couverture, régions, rythme) | fait, recalculées après chaque collecte |
 | Tableau de bord public | à venir |
 
 ## Premiers chiffres
@@ -189,6 +195,28 @@ Sur les 457 premiers articles : 414 d'actualité, 30 d'opinion, et chaque
 article d'actualité reçoit un thème. Sport, politique, sécurité et économie
 font à eux quatre la moitié de l'actualité ; la santé, six articles seulement.
 
+## Analyses
+
+**https://cova197.github.io/madagascar-press-observatory/analyses.html**
+
+Recalculées après chaque collecte par `src/insights.py`, sans intervention :
+
+- **En bref** : quelques phrases écrites à partir des chiffres ;
+- **les sujets de la semaine** : les événements repris par au moins deux
+  rédactions, avec les articles de chacune ;
+- **le baromètre des thèmes** : la part de chaque thème sur les sept derniers
+  jours, et ce qui monte ou baisse par rapport à la semaine d'avant ;
+- **ce que chaque rédaction couvre** : ses spécialités et ses angles morts ;
+- **les régions dans la presse** : celles qu'on cite, celles qu'on ne cite
+  jamais ;
+- **le rythme de publication** de chaque rédaction.
+
+La page dit elle-même ce que les données ne permettent pas encore : il faut
+deux semaines complètes pour parler de tendance, trente articles pour dresser
+le profil d'une rédaction, et un écart net, testé, pour annoncer qu'un thème
+monte. Avant, la page affiche la date à laquelle ce sera possible (voir
+`docs/DECISIONS.md`, D-15).
+
 ## Ce qui n'est pas conservé, et pourquoi
 
 Certains flux WordPress publient **l'article entier** dans leur balise
@@ -237,7 +265,8 @@ python src/consolidate.py          # brut → table, 7 derniers jours
 python src/consolidate.py --all    # reconstruction complète
 python src/export_site.py          # construit site/articles.json pour la page
 python src/classify.py             # répartition par thème, genre et lieu
-python -m pytest tests/ -v         # 44 tests, aucun accès réseau
+python src/insights.py             # construit site/insights.json pour les analyses
+python -m pytest tests/ -v         # 50 tests, aucun accès réseau
 ```
 
 Lire la table avec DuckDB, sans rien installer d'autre :
@@ -263,8 +292,10 @@ src/consolidate.py        brut → table
 src/check_sources.py      rapport de santé
 src/classify.py           thème, genre et lieu de chaque article
 src/export_site.py        données de la page de consultation
+src/insights.py           analyses : sujets, baromètre, couverture, régions, rythme
 site/index.html           la page de consultation (son JSON est régénéré)
-tests/                    44 tests, sur des flux d'exemple
+site/analyses.html        la page d'analyses (son JSON est régénéré)
+tests/                    50 tests, sur des flux d'exemple
 docs/DECISIONS.md         chaque choix de méthode, daté et motivé
 docs/sources_health.md    rapport de santé, réécrit chaque semaine
 data/raw/                 observations brutes, immuables

@@ -23,5 +23,7 @@ models/
 .idea/
 .vscode/
 
-# Donnees du site : reconstruites a chaque deploiement (src/export_site.py)
+# Donnees du site : reconstruites a chaque deploiement (src/export_site.py,
+# src/insights.py)
 site/articles.json
+site/insights.json

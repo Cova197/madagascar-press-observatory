@@ -51,11 +51,16 @@
   .age.tiede{display:block;background:var(--accent-pale);color:var(--accent)}
   .age.froid{display:block;background:var(--accent);color:#fff}
   .age b{font-weight:600}
+  .onglets{display:flex;gap:16px;margin-top:8px;font-size:13px}
+  .onglets a{color:var(--gris);text-decoration:none}
+  .onglets a.ici{color:var(--accent);font-weight:600}
+  .onglets a:hover{color:var(--accent)}
 </style>
 <header>
   <div class="wrap">
     <h1>Observatoire de la presse malgache</h1>
     <div class="sous" id="entete">chargement…</div>
+    <nav class="sous onglets"><a href="./" class="ici">Articles</a><a href="analyses.html">Analyses</a></nav>
     <div class="outils">
       <input type="search" id="q" placeholder="Chercher dans les titres et les extraits…" autocomplete="off">
       <select id="fo"><option value="">Toutes les rédactions</option></select>
