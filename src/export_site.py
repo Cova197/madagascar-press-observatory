@@ -29,6 +29,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from normalize import mg_day  # noqa: E402
+from classify import add_labels  # noqa: E402
 from store import read_articles  # noqa: E402
 
 WINDOW_DAYS = 60
@@ -39,6 +40,11 @@ def site_path(root: Path | None = None) -> Path:
     return root / "site" / "articles.json"
 
 
+def _theme_order() -> list[str]:
+    from classify import NON_CLASSE, default_grid
+    return default_grid().theme_names + [NON_CLASSE]
+
+
 def build(window_days: int = WINDOW_DAYS, root: Path | None = None) -> dict:
     frame = read_articles(root=root)
     if len(frame) == 0:
@@ -47,6 +53,10 @@ def build(window_days: int = WINDOW_DAYS, root: Path | None = None) -> dict:
     total = len(frame)
     floor = mg_day(datetime.now(timezone.utc) - timedelta(days=window_days))
     frame = frame[frame["day_mg"] >= floor].sort_values("published_utc", ascending=False)
+    # Les étiquettes (thème, genre, lieu) sont calculées ici, à chaque export,
+    # à partir de config/themes.yml : une règle modifiée s'applique à toute la
+    # fenêtre dès le déploiement suivant (D-14).
+    frame = add_labels(frame)
 
     articles = [
         {
@@ -60,6 +70,10 @@ def build(window_days: int = WINDOW_DAYS, root: Path | None = None) -> dict:
             "c": sorted(set(row["feed_categories"]))[:5],
             "n": len(row["source_ids"]),
             "e": bool(row["editorial"]),
+            "th": list(row["themes"]),
+            "g": row["genre"],
+            "l": row["lieu"],
+            "x": bool(row["hors_madagascar"]),
         }
         for _, row in frame.iterrows()
     ]
@@ -70,6 +84,7 @@ def build(window_days: int = WINDOW_DAYS, root: Path | None = None) -> dict:
             "articles_en_base": total,
             "fenetre_jours": window_days,
             "redactions": sorted(frame["outlet"].unique().tolist()),
+            "themes": [t for t in _theme_order() if t in set(frame["theme"])],
             "jours": sorted(frame["day_mg"].unique().tolist()),
             "extraction": max(frame["last_seen_utc"]).strftime("%Y-%m-%d %H:%M UTC"),
             "genere": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),

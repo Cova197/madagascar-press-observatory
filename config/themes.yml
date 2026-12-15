@@ -1,0 +1,884 @@
+# Grille de catégories — Observatoire de la presse malgache
+#
+# Chaque article reçoit trois étiquettes, calculées à partir de son titre, de
+# son extrait et de la rubrique que le journal lui a donnée :
+#
+#   thème   un thème principal, et jusqu'à deux thèmes secondaires
+#   genre   actualité, opinion, brève, nécrologie ou publicité
+#   lieu    Antananarivo, une région, tout le pays, ou l'étranger
+#
+# Ce fichier se modifie sans toucher au code. Après une modification, le site
+# se reconstruit tout seul et TOUT l'historique est reclassé avec les nouvelles
+# règles (voir docs/DECISIONS.md, D-14) : il n'y a rien à relancer.
+#
+# COMMENT ÉCRIRE UN MOT-CLÉ
+#   - Majuscules et accents ne comptent pas : « Santé » trouve « sante ».
+#   - Un mot-clé trouve le mot entier : « mine » trouve « mine » mais pas
+#     « minerai » ni « déterminé ».
+#   - Une étoile à la fin trouve toutes les fins de mot : « magistrat* » trouve
+#     magistrat, magistrats, magistrature.
+#   - Plusieurs mots se cherchent ensemble, dans cet ordre : « vol de zébus ».
+#   - Les mots malgaches s'écrivent comme les autres.
+#
+# COMMENT LE THÈME PRINCIPAL EST CHOISI
+#   Chaque mot-clé trouvé dans le TITRE rapporte 3 points, dans l'EXTRAIT
+#   1 point. La rubrique du journal, quand elle correspond à un thème (champ
+#   « rubriques »), rapporte 2 points. Le thème qui a le plus de points est le
+#   thème principal ; les deux suivants deviennent secondaires s'ils ont au
+#   moins 3 points. Un article sans aucun point est « Non classé ».
+
+points:
+  titre: 3
+  extrait: 1
+  rubrique: 2
+  seuil_secondaire: 3
+
+themes:
+
+  - nom: Politique et institutions
+    rubriques: [politique]
+    mots:
+      - assemblée nationale
+      - antenimierampirenena
+      - député*
+      - depiote
+      - sénat
+      - sénateur*
+      - gouvernement*
+      - governemanta
+      - ministre*
+      - minisitra
+      - premier ministre
+      - chef de l'état
+      - présidence
+      - président de la république
+      - filoha
+      - refondation
+      - concertation*
+      - parti
+      - partis
+      - élection*
+      - électeur*
+      - électoral*
+      - fifidianana
+      - présidentielle*
+      - législatives
+      - municipales
+      - opposition
+      - gen z
+      - tsimbazaza
+      - iavoloha
+      - hcc
+      - haute cour constitutionnelle
+      - laïcité
+      - liberté d'expression
+      - démocratie
+      - état de droit
+      - fokontany
+      - délimitation administrative
+      - décentralisation
+      - préfet*
+      - gouverneur*
+      - maire
+      - irmar
+      - mise en accusation
+      - rajoelina
+      - randrianirina
+      - ravatomanga
+
+  - nom: Justice et corruption
+    rubriques: []
+    mots:
+      - justice
+      - judiciaire*
+      - tribunal
+      - tribunaux
+      - fitsarana
+      - magistrat*
+      - juge
+      - juges
+      - procès
+      - procureur*
+      - parquet
+      - mandat d'arrêt
+      - mandats d'arrêt
+      - mandat de dépôt
+      - mandat de depot
+      - haute cour de justice
+      - hcj
+      - bianco
+      - corruption
+      - kolikoly
+      - pôle anti-corruption
+      - pac
+      - condamné*
+      - condamnation*
+      - travaux forcés
+      - détournement*
+      - escroquerie*
+      - blanchiment
+      - interpol
+      - perquisition*
+      - contrôle judiciaire
+      - gel des avoirs
+      - poursuites
+      - inculpé*
+      - transparency international
+      - samifin
+
+  - nom: Sécurité et faits divers
+    rubriques: [faits divers]
+    mots:
+      - dahalo
+      - vol de zébus
+      - vol de voiture
+      - vol de marchandises
+      - braquage*
+      - bandit*
+      - cambrioleur*
+      - cambriolage*
+      - attaque armée
+      - attaques armées
+      - tué
+      - tués
+      - tuée
+      - tue
+      - meurt
+      - meurent
+      - mort
+      - morte
+      - décédé*
+      - assassin*
+      - meurtre*
+      - homicide
+      - viol
+      - violé*
+      - lynchage
+      - vindicte populaire
+      - enlèvement*
+      - kidnapping
+      - accident*
+      - collision
+      - écrasé*
+      - noyade
+      - noyé*
+      - foudre
+      - foudroyé*
+      - incendie*
+      - effondrement
+      - gendarme*
+      - gendarmerie
+      - policier*
+      - zandary
+      - polisy
+      - arrêté
+      - arrêtés
+      - arrestation*
+      - suspect*
+      - échange de tirs
+      - abattu*
+      - profané
+      - jiolahy
+      - maty
+      - voatifitra
+      - voasambotra
+      - halatra
+      - fanolanana
+      - famonoana
+      - lozam-pifamoivoizana
+      - nivadika
+      - tsy hita
+      - prostitution
+      - exploitation sexuelle
+      - traite
+
+  - nom: Économie et finances
+    rubriques: [économie]
+    mots:
+      - économie
+      - économique*
+      - toe-karena
+      - budget*
+      - budgétaire*
+      - loi de finances
+      - dépenses publiques
+      - recettes fiscales
+      - impôt*
+      - fiscal*
+      - fiscalité
+      - douane*
+      - droit d'accise
+      - inflation
+      - prix
+      - pouvoir d'achat
+      - banque*
+      - bancaire*
+      - banking
+      - mobile money
+      - microfinance
+      - assurance*
+      - ariary
+      - billet*
+      - monnaie
+      - banky foibe
+      - investissement*
+      - investisseur*
+      - entreprise*
+      - entrepreneur*
+      - entrepreneuriat
+      - commerce
+      - commercial*
+      - exportation*
+      - importation*
+      - marché
+      - marchés
+      - croissance
+      - relance économique
+      - emploi*
+      - zone franche
+      - textile
+      - tourisme de croisière
+      - secteur du tourisme
+      - touristique*
+      - touriste*
+      - hôtel*
+      - ceo summit
+      - finance verte
+      - fmi
+
+  - nom: Énergie et mines
+    rubriques: []
+    mots:
+      - jirama
+      - électricité
+      - électrique*
+      - énergie*
+      - énergétique*
+      - délestage*
+      - groupe électrogène
+      - groupes électrogènes
+      - centrale*
+      - solaire
+      - hydroélectri*
+      - mw
+      - mwc
+      - carburant*
+      - hydrocarbure*
+      - pétrole
+      - eau potable
+      - accès à l'eau
+      - coupure d'eau
+      - coupures d'eau
+      - mine
+      - mines
+      - minier*
+      - minière*
+      - extractif*
+      - extractive*
+      - qmm
+      - ambatovy
+      - ilménite
+      - nickel
+      - graphite
+      - saphir*
+      - safira
+      - orpaillage
+      - orpailleur*
+      - lingot*
+
+  - nom: Agriculture, élevage et pêche
+    rubriques: []
+    mots:
+      - agriculture
+      - agricole*
+      - agriculteur*
+      - paysan*
+      - tantsaha
+      - riz
+      - vary
+      - rizicult*
+      - vanille
+      - girofle
+      - litchi*
+      - cacao
+      - café
+      - maïs
+      - orge
+      - filière*
+      - engrais
+      - semence*
+      - irrigation
+      - agropole
+      - élevage*
+      - éleveur*
+      - volaille*
+      - zébu*
+      - pêche
+      - pêches
+      - pêcheur*
+      - mpanarato
+      - crevett*
+      - crabe*
+      - halieutique*
+      - algoculture
+      - bambou
+      - fida
+      - sécurité alimentaire
+      - développement rural
+
+  - nom: Transports et infrastructures
+    rubriques: []
+    mots:
+      - route
+      - routes
+      - routier*
+      - routière*
+      - lalana
+      - piste*
+      - rn1
+      - rn2
+      - rn3
+      - rn4
+      - rn5
+      - rn6
+      - rn7
+      - rn10
+      - rn13
+      - rn44
+      - pont*
+      - port
+      - ports
+      - portuaire*
+      - spat
+      - aéroport*
+      - aérien*
+      - aérienne*
+      - aéronautique
+      - vols intérieurs
+      - compagnie aérienne
+      - madagascar airlines
+      - tsaradia
+      - acm
+      - transport
+      - transports
+      - transporteur*
+      - taxi-brousse
+      - taxibe
+      - circulation
+      - embouteillage*
+      - infrastructure*
+      - chemin de fer
+      - urbanisme
+      - développement urbain
+      - logement*
+
+  - nom: Santé
+    rubriques: [santé et bien-être]
+    mots:
+      - santé
+      - fahasalamana
+      - sanitaire*
+      - hôpital
+      - hôpitaux
+      - hopitaly
+      - chu
+      - csb
+      - médecin*
+      - médical*
+      - médicale*
+      - paramédical*
+      - infirmier*
+      - pharmacie*
+      - pharmacien*
+      - médicament*
+      - maladie*
+      - aretina
+      - paludisme
+      - tazomoka
+      - poliomyélite
+      - polio
+      - rougeole
+      - tuberculose
+      - vih
+      - sida
+      - choléra
+      - peste
+      - épidémie*
+      - vaccin*
+      - vaccination
+      - malnutrition
+      - nutrition*
+      - santé mentale
+      - oms
+
+  - nom: Éducation et jeunesse
+    rubriques: []
+    mots:
+      - école*
+      - sekoly
+      - scolaire*
+      - élève*
+      - mpianatra
+      - enseignant*
+      - enseignement*
+      - mpampianatra
+      - examen*
+      - bacc
+      - baccalauréat
+      - cepe
+      - bepc
+      - université*
+      - universitaire*
+      - oniversite
+      - étudiant*
+      - étudiante*
+      - campus
+      - bourse*
+      - formation professionnelle
+      - diplômé*
+      - jeunesse
+      - tanora
+      - scout*
+      - scoutisme
+
+  - nom: Environnement et climat
+    rubriques: []
+    mots:
+      - environnement*
+      - écologi*
+      - biodiversité
+      - lémurien*
+      - aire protégée
+      - aires protégées
+      - parc national
+      - conservation
+      - forêt*
+      - déforestation
+      - feux de brousse
+      - reboisement
+      - mangrove*
+      - climat*
+      - climatique*
+      - cyclone*
+      - rivodoza
+      - météo
+      - pluie*
+      - orage*
+      - orageuse*
+      - houle*
+      - inondation*
+      - crue*
+      - montée des eaux
+      - sécheresse
+      - kere
+      - grêle
+      - intempérie*
+      - déchet*
+      - assainissement
+      - pollution
+      - plastique*
+      - capital naturel
+      - ressources naturelles
+
+  - nom: Social, travail et droits
+    rubriques: [société]
+    mots:
+      - grève*
+      - gréviste*
+      - syndicat*
+      - syndical*
+      - salarié*
+      - salaire*
+      - employé*
+      - revendication*
+      - licenciement*
+      - départ volontaire
+      - travail forcé
+      - droits humains
+      - droits de l'homme
+      - handicap*
+      - vbg
+      - violences faites aux femmes
+      - violences basées sur le genre
+      - égalité de genre
+      - femmes
+      - enfants
+      - précarité
+      - pauvreté
+      - filets sociaux
+      - vulnérable*
+      - inclusion
+      - seniors
+      - personnes âgées
+      - migration
+      - église
+      - catholique*
+      - protestant*
+      - ffkm
+      - nonce
+      - mosquée
+      - religieux
+      - religieuse*
+      - noël
+      - fêtes de fin d'année
+
+  - nom: Numérique et médias
+    rubriques: []
+    mots:
+      - numérique
+      - digital*
+      - cyber*
+      - hacker*
+      - pirate*
+      - internet
+      - aterineto
+      - télécom*
+      - yas
+      - telma
+      - orange
+      - airtel
+      - mobile
+      - application
+      - intelligence artificielle
+      - technologie*
+      - start-up
+      - presse
+      - journalist*
+      - journalisme
+      - média
+      - médias
+      - radio*
+      - télévision
+
+  - nom: International et coopération
+    rubriques: []
+    mots:
+      - coopération
+      - partenariat*
+      - bilatéral*
+      - bilatérale*
+      - ambassade*
+      - ambassadeur*
+      - diplomat*
+      - ptf
+      - bailleur*
+      - banque mondiale
+      - union européenne
+      - ue
+      - onu
+      - nations unies
+      - unicef
+      - pnud
+      - usaid
+      - bad
+      - coi
+      - sadc
+      - oif
+      - chine
+      - chinois*
+      - japon
+      - japonais*
+      - france
+      - français*
+      - allemagne
+      - inde
+      - russie
+      - états-unis
+      - émirats arabes unis
+      - maurice
+      - la réunion
+      - comores
+      - mayotte
+      - afrique
+      - africain*
+      - océan indien
+      - sahara marocain
+
+  - nom: Culture et loisirs
+    rubriques: [culture]
+    mots:
+      - culture
+      - culturel*
+      - culturelle*
+      - kolontsaina
+      - musique
+      - musical*
+      - musicale
+      - concert*
+      - chanteur*
+      - chanteuse*
+      - album
+      - ep
+      - théâtre
+      - littérature
+      - roman
+      - livre*
+      - écrivain*
+      - poésie
+      - slam
+      - hiragasy
+      - artiste*
+      - art
+      - arts
+      - peinture
+      - photographie
+      - cinéma
+      - film
+      - festival
+      - exposition
+      - patrimoine
+      - miss
+      - week-end
+      - danse
+
+  - nom: Sport
+    rubriques: [sport]
+    mots:
+      - sport
+      - sports
+      - sportif*
+      - sportive*
+      - fanatanjahantena
+      - football
+      - baolina kitra
+      - barea
+      - fmf
+      - fifa
+      - caf
+      - basket*
+      - ankoay
+      - rugby
+      - makis
+      - handball
+      - volley*
+      - athlétisme
+      - boxe
+      - judo
+      - karaté
+      - taekwondo
+      - natation
+      - pétanque
+      - tennis
+      - cyclisme
+      - bodybuilding
+      - padel
+      - esport*
+      - e-sport*
+      - beach soccer
+      - championnat*
+      - coupe du monde
+      - match
+      - matchs
+      - tournoi*
+      - médaille*
+      - médaillé*
+      - pro league
+      - cosafa
+      - jeux des îles
+      - jioi
+
+# Le genre dit ce qu'est l'article, pas de quoi il parle. Un éditorial sur la
+# Gen Z reste un article de thème « Politique », mais de genre « Opinion » :
+# on peut ainsi compter les sujets sans que les billets d'humeur les gonflent.
+genres:
+  defaut: Actualité
+  regles:
+    - genre: Publicité
+      categories: [publireportage]
+      titres: [publireportage, publi-reportage, publi-communiqué]
+    - genre: Nécrologie
+      rubriques: [nécrologie]
+      titres: [nécrologie, fisaorana]
+    - genre: Opinion
+      rubriques: [éditorial, chronique, tribune libre, tir en l'air, notes du passé]
+      categories: [éditorial, editorial, chronique, opinion, tribune]
+    - genre: Brève
+      rubriques: [brève]
+      titres: [en bref, d'un fait à l'autre, échos du week-end, guide du week-end, bons plans du week-end]
+
+# Lieux : la région administrative de chaque nom de lieu cherché. Le premier
+# lieu trouvé dans le titre l'emporte, puis le premier dans l'extrait.
+# « Antananarivo » est mis à part de sa région (Analamanga) : c'est la
+# capitale, et la moitié des articles locaux s'y passent.
+lieux:
+  Antananarivo:
+    - antananarivo
+    - tananarive
+    - tana
+    - analakely
+    - ankadifotsy
+    - antanimena
+    - mahamasina
+    - ankorondrano
+    - analamahitsy
+    - ambohijatovo
+    - antaninarenina
+    - anosibe
+    - anosizato
+    - isotry
+    - 67 ha
+    - andravoahangy
+    - ambohimanarina
+    - ankatso
+    - ampefiloha
+    - behoririka
+    - andoharanofotsy
+    - itaosy
+    - ambohipo
+    - ankorahotra
+    - besarety
+    - ambanidia
+    - androndrakely
+    - cua
+  Analamanga:
+    - analamanga
+    - ambohidratrimo
+    - ivato
+    - alasora
+    - ankadinondry
+    - masindray
+    - avaradrano
+    - atsimondrano
+    - manjakandriana
+    - anjozorobe
+    - ankazobe
+    - ambohimanga
+    - mandroseza
+    - ambohimanambola
+    - ilafy
+    - ambohimangakely
+    - ambohitrimanjaka
+  Vakinankaratra:
+    - vakinankaratra
+    - antsirabe
+    - antanifotsy
+    - ambatolampy
+    - betafo
+    - faratsiho
+    - manandona
+  Itasy:
+    - itasy
+    - miarinarivo
+    - arivonimamo
+    - soavinandriana
+    - analavory
+    - ampahimanga
+  Bongolava:
+    - bongolava
+    - tsiroanomandidy
+  Haute Matsiatra:
+    - haute matsiatra
+    - matsiatra ambony
+    - fianarantsoa
+    - ambalavao
+    - ambohimahasoa
+  Amoron'i Mania:
+    - amoron'i mania
+    - ambositra
+  Vatovavy:
+    - vatovavy
+    - mananjary
+  Fitovinany:
+    - fitovinany
+    - manakara
+  Atsimo-Atsinanana:
+    - atsimo-atsinanana
+    - farafangana
+    - vangaindrano
+  Ihorombe:
+    - ihorombe
+    - ihosy
+  Atsinanana:
+    - atsinanana
+    - toamasina
+    - tamatave
+    - brickaville
+    - vatomandry
+    - mahanoro
+    - ranomafana
+  Analanjirofo:
+    - analanjirofo
+    - fenoarivo atsinanana
+    - fénérive
+    - soanierana ivongo
+    - sainte-marie
+    - nosy boraha
+    - maroantsetra
+  Alaotra-Mangoro:
+    - alaotra
+    - alaotra-mangoro
+    - ambatondrazaka
+    - moramanga
+    - amparafaravola
+  Boeny:
+    - boeny
+    - mahajanga
+    - majunga
+    - marovoay
+  Betsiboka:
+    - betsiboka
+    - maevatanana
+  Melaky:
+    - melaky
+    - maintirano
+  Sofia:
+    - sofia
+    - antsohihy
+    - mandritsara
+    - port-bergé
+  Diana:
+    - diana
+    - antsiranana
+    - diego-suarez
+    - diego
+    - nosy be
+    - nosy-be
+    - ambanja
+    - ankify
+    - ambilobe
+  Sava:
+    - sava
+    - sambava
+    - antalaha
+    - andapa
+    - vohémar
+  Menabe:
+    - menabe
+    - morondava
+    - miandrivazo
+    - belo-sur-tsiribihina
+  Atsimo-Andrefana:
+    - atsimo-andrefana
+    - toliara
+    - tuléar
+    - morombe
+    - ampanihy
+    - betioky
+    - sakaraha
+    - plateau mahafaly
+  Androy:
+    - androy
+    - ambovombe
+    - bekily
+    - tsihombe
+    - grand sud
+  Anosy:
+    - région anosy
+    - region anosy
+    - tolagnaro
+    - fort-dauphin
+    - mandena
+    - amboasary
+
+# Ce qui dit qu'un article parle de Madagascar. Les médias étrangers suivis
+# (kind « international ») publient dans leur rubrique Madagascar des
+# articles qui n'en parlent pas : Sénégal, paludisme en Afrique, faits divers
+# parisiens. Un tel article, sans aucun de ces mots ni aucun lieu malgache,
+# est marqué « hors Madagascar » et reçoit le lieu « Étranger ».
+madagascar:
+  - madagascar
+  - madagasikara
+  - malgache*
+  - malagasy
+  - antananarivo
+  - tananarive

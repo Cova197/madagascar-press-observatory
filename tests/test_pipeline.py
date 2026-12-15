@@ -380,5 +380,149 @@ def test_export_site_respects_window(tmp_path, monkeypatch):
 
     # Le format attendu par la page : clés courtes, listes pour les rubriques.
     article = payload["articles"][0]
-    assert set(article) == {"t", "s", "u", "o", "d", "h", "r", "c", "n", "e"}
+    assert set(article) == {"t", "s", "u", "o", "d", "h", "r", "c", "n", "e",
+                            "th", "g", "l", "x"}
     assert isinstance(article["r"], list) and isinstance(article["n"], int)
+    # Les étiquettes de la grille : la rubrique « politique » du journal
+    # suffit à donner le thème quand le titre ne dit rien.
+    assert article["th"] == ["Politique et institutions"]
+    assert article["g"] == "Actualité" and article["l"] == "National"
+    assert article["x"] is False
+    assert "Politique et institutions" in payload["meta"]["themes"]
+
+
+# ─────────────────── grille de catégories (thème, genre, lieu) ──────────────
+#
+# Ces tests tournent sur une petite grille écrite ici, pas sur
+# config/themes.yml : on peut ainsi enrichir les mots-clés réels sans casser
+# les tests, qui vérifient les RÈGLES (points, frontières de mot, ordre), pas
+# le vocabulaire.
+
+GRILLE_TEST = """
+points: {titre: 3, extrait: 1, rubrique: 2, seuil_secondaire: 3}
+themes:
+  - nom: Politique
+    rubriques: [politique]
+    mots: [député*, assemblée nationale]
+  - nom: Économie
+    rubriques: [économie]
+    mots: [budget, banque*]
+  - nom: Énergie
+    mots: [jirama, mine]
+  - nom: Sécurité
+    rubriques: [faits divers]
+    mots: [dahalo, maty]
+genres:
+  defaut: Actualité
+  regles:
+    - genre: Publicité
+      categories: [publireportage]
+    - genre: Opinion
+      rubriques: [éditorial, chronique]
+    - genre: Brève
+      titres: [en bref]
+lieux:
+  Antananarivo: [antananarivo, analakely]
+  Vakinankaratra: [antsirabe]
+  Diana: [nosy be]
+madagascar: [madagascar, malgache*]
+"""
+
+
+@pytest.fixture
+def grille(tmp_path):
+    from classify import load_grid
+    path = tmp_path / "themes.yml"
+    path.write_text(GRILLE_TEST, encoding="utf-8")
+    return load_grid(path)
+
+
+def labels(grille, title="", summary="", sections=(), categories=(), kind="press"):
+    from classify import classify
+    return classify({"title": title, "summary": summary, "sections": list(sections),
+                     "feed_categories": list(categories), "kind": kind}, grille)
+
+
+def test_keywords_ignore_case_and_accents(grille):
+    assert labels(grille, "DÉPUTÉS en colère")["theme"] == "Politique"
+    assert labels(grille, "Les deputes votent")["theme"] == "Politique"
+
+
+def test_keyword_is_a_whole_word_unless_starred(grille):
+    """« mine » ne doit pas trouver « déterminé » ni « minerai » : sans cette
+    frontière, la moitié des articles finirait dans « Énergie »."""
+    assert labels(grille, "Un dossier déterminé")["theme"] == "Non classé"
+    assert labels(grille, "Le minerai exporté")["theme"] == "Non classé"
+    assert labels(grille, "La mine ferme")["theme"] == "Énergie"
+    # L'étoile trouve toutes les fins de mot.
+    assert labels(grille, "Les banques rurales")["theme"] == "Économie"
+
+
+def test_title_outweighs_summary(grille):
+    article = labels(grille, "Jirama : délestages", "Le budget de la société est en baisse")
+    assert article["themes"][0] == "Énergie"
+
+
+def test_outlet_rubric_counts_but_title_wins(grille):
+    # Rien dans le texte : la rubrique du journal donne le thème.
+    assert labels(grille, "Une journée chargée", sections=["économie"])["theme"] == "Économie"
+    # Le titre (3 points) l'emporte sur la rubrique (2 points).
+    assert labels(grille, "Des dahalo abattus", sections=["économie"])["theme"] == "Sécurité"
+
+
+def test_secondary_themes_need_enough_points(grille):
+    # Budget dans le titre (3) : thème secondaire retenu.
+    article = labels(grille, "Les députés adoptent le budget", sections=["politique"])
+    assert article["themes"] == ["Politique", "Économie"]
+    # Budget dans l'extrait seulement (1 point) : pas assez pour un secondaire.
+    article = labels(grille, "Les députés en session", "Le budget attendra", sections=["politique"])
+    assert article["themes"] == ["Politique"]
+
+
+def test_unclassified_when_nothing_matches(grille):
+    article = labels(grille, "Caverne d'Ali Baba")
+    assert article["theme"] == "Non classé" and article["themes"] == ["Non classé"]
+
+
+def test_genre_rules(grille):
+    assert labels(grille, "Apprentis sorciers", sections=["éditorial"])["genre"] == "Opinion"
+    assert labels(grille, "Offre de fêtes", categories=["Publireportage"])["genre"] == "Publicité"
+    assert labels(grille, "La politique en bref")["genre"] == "Brève"
+    assert labels(grille, "Les députés votent")["genre"] == "Actualité"
+
+
+def test_place_first_in_title_then_summary(grille):
+    assert labels(grille, "Antsirabe : un marché rénové")["lieu"] == "Vakinankaratra"
+    assert labels(grille, "Un marché rénové", "À Analakely, hier")["lieu"] == "Antananarivo"
+    # Deux lieux dans le titre : le premier nommé l'emporte.
+    assert labels(grille, "Nosy Be et Antsirabe jumelées")["lieu"] == "Diana"
+
+
+def test_foreign_outlet_article_not_about_madagascar(grille):
+    """Les médias étrangers publient dans leur rubrique Madagascar des
+    articles sur le Sénégal ou sur Paris. Ils ne doivent pas gonfler les
+    comptes de l'actualité malgache."""
+    article = labels(grille, "Sénégal : le président au chevet des familles", kind="international")
+    assert article["lieu"] == "Étranger" and article["hors_madagascar"] is True
+
+    article = labels(grille, "Madagascar : le budget voté", kind="international")
+    assert article["lieu"] == "National" and article["hors_madagascar"] is False
+
+    # La presse malgache sans lieu nommé parle du pays entier.
+    article = labels(grille, "Le budget voté", kind="press")
+    assert article["lieu"] == "National" and article["hors_madagascar"] is False
+
+
+def test_malagasy_keywords(grille):
+    assert labels(grille, "Jiolahy maty voatifitra")["theme"] == "Sécurité"
+
+
+def test_real_grid_loads():
+    """Le vrai fichier de configuration se charge, et chacun de ses quinze
+    thèmes a des mots-clés : un thème vide ne recevrait jamais d'article."""
+    from classify import load_grid
+    grid = load_grid()
+    assert len(grid.themes) == 15
+    assert len(set(grid.theme_names)) == 15
+    assert all(theme.pattern is not None for theme in grid.themes)
+    assert len(grid.places) >= 23   # Antananarivo et les régions

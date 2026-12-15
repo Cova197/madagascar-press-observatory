@@ -7,8 +7,9 @@
 51 RSS/Atom feeds from 14 outlets on eight scheduled runs a day, deduplicates articles
 across general and section feeds, and stores them as an immutable raw log plus
 a derived Parquet table. Everything runs on GitHub Actions — no server, no
-machine to keep awake. Natural-language processing (topic discovery,
-classification, semantic search) builds on this base. Code and documentation
+machine to keep awake. Each article is labelled
+with a topic, a genre and a place from an editable keyword grid. Further
+natural-language processing (topic discovery, semantic search) builds on this base. Code and documentation
 are in French, matching the language of the press it observes.
 
 ---
@@ -54,12 +55,12 @@ collecte a été construite d'abord, et solidement, avant toute analyse.
 |---|---|
 | Catalogue des sources (70 flux déclarés, 51 actifs) | fait |
 | Collecte, déduplication, stockage | fait, en production |
-| Tests (33, sans réseau) | fait |
+| Tests (44, sans réseau) | fait |
 | Automatisation GitHub Actions | fait, 8 créneaux par jour |
 | Rapport de santé des flux, avec mesure de fraîcheur | fait |
 | Page de consultation (recherche, filtres) | fait |
 | Embeddings et découverte de thèmes | à venir |
-| Classification par rubrique | à venir |
+| Classification par thème, genre et lieu (mots-clés) | fait |
 | Recherche sémantique | à venir |
 | Tableau de bord public | à venir |
 
@@ -160,6 +161,34 @@ Compter par jour UTC décalerait chaque journée de trois heures et fausserait
 toute comparaison quotidienne — l'erreur passerait inaperçue tout en biaisant
 chaque série.
 
+## Thèmes, genres et lieux
+
+Les rubriques des journaux sont trop larges pour tirer des informations
+utiles (« Société » mêle santé, écoles, météo et religion) et mêlent sujets et
+genres (« Éditorial », « Tir en l'air »). Chaque article reçoit donc trois
+étiquettes, définies dans `config/themes.yml` :
+
+- **un thème** principal, et jusqu'à deux secondaires, parmi quinze :
+  Politique et institutions, Justice et corruption, Sécurité et faits divers,
+  Économie et finances, Énergie et mines, Agriculture, élevage et pêche,
+  Transports et infrastructures, Santé, Éducation et jeunesse, Environnement
+  et climat, Social, travail et droits, Numérique et médias, International et
+  coopération, Culture et loisirs, Sport ;
+- **un genre** : actualité, opinion, brève, nécrologie ou publicité, pour que
+  les éditoriaux et les publireportages ne gonflent pas les comptes ;
+- **un lieu** : Antananarivo, une des 23 régions, tout le pays, ou l'étranger
+  pour les articles de médias étrangers qui ne parlent pas de Madagascar.
+
+Le thème se décide par mots-clés, en français et en malgache, cherchés dans le
+titre et l'extrait, avec la rubrique du journal comme indice. Le fichier se
+modifie sans toucher au code, et une modification reclasse tout l'historique
+au déploiement suivant : les étiquettes ne sont pas stockées, elles sont
+recalculées (voir `docs/DECISIONS.md`, D-14).
+
+Sur les 457 premiers articles : 414 d'actualité, 30 d'opinion, et chaque
+article d'actualité reçoit un thème. Sport, politique, sécurité et économie
+font à eux quatre la moitié de l'actualité ; la santé, six articles seulement.
+
 ## Ce qui n'est pas conservé, et pourquoi
 
 Certains flux WordPress publient **l'article entier** dans leur balise
@@ -181,8 +210,8 @@ faire cesser.
 
 **https://cova197.github.io/madagascar-press-observatory/**
 
-Recherche dans les titres et les extraits, filtres par rédaction, par jour et
-par rubrique, et un lien vers chaque article original.
+Recherche dans les titres et les extraits, filtres par thème, par genre, par
+lieu, par rédaction et par jour, et un lien vers chaque article original.
 
 Elle se met à jour toute seule après chaque collecte, et prévient quand ses
 données ont plus de 12 heures. Son fichier de données
@@ -207,7 +236,8 @@ python src/collect.py midi-politique lexpress-general   # un ou deux flux
 python src/consolidate.py          # brut → table, 7 derniers jours
 python src/consolidate.py --all    # reconstruction complète
 python src/export_site.py          # construit site/articles.json pour la page
-python -m pytest tests/ -v         # 33 tests, aucun accès réseau
+python src/classify.py             # répartition par thème, genre et lieu
+python -m pytest tests/ -v         # 44 tests, aucun accès réseau
 ```
 
 Lire la table avec DuckDB, sans rien installer d'autre :
@@ -224,15 +254,17 @@ ORDER BY articles DESC;
 
 ```
 config/sources.yml        catalogue des 70 flux, avec le périmètre de chacun
+config/themes.yml         grille de thèmes, genres et lieux, modifiable sans code
 src/sources.py            lecture et validation du catalogue
 src/normalize.py          URL canoniques, nettoyage du texte, jours malgaches
 src/collect.py            interrogation des flux
 src/store.py              brut JSONL et table Parquet
 src/consolidate.py        brut → table
 src/check_sources.py      rapport de santé
+src/classify.py           thème, genre et lieu de chaque article
 src/export_site.py        données de la page de consultation
 site/index.html           la page de consultation (son JSON est régénéré)
-tests/                    33 tests, sur des flux d'exemple
+tests/                    44 tests, sur des flux d'exemple
 docs/DECISIONS.md         chaque choix de méthode, daté et motivé
 docs/sources_health.md    rapport de santé, réécrit chaque semaine
 data/raw/                 observations brutes, immuables

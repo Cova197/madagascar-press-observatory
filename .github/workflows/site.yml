@@ -20,6 +20,8 @@ on:
     paths:
       - "site/**"
       - "src/export_site.py"
+      - "src/classify.py"
+      - "config/themes.yml"
       - ".github/workflows/site.yml"
   workflow_dispatch:
 

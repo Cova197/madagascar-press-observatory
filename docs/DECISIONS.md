@@ -362,3 +362,67 @@ puisqu'elle continuerait de fonctionner parfaitement.
 
 C'est la même leçon qu'en D-11, un cran plus loin : là, un flux qui répond
 n'est pas un flux vivant ; ici, un site qui s'affiche n'est pas un site à jour.
+
+---
+
+## D-14 — Une grille de thèmes à nous, par mots-clés, recalculée à chaque lecture
+
+**2026-12-15**
+
+**Constat.** Les 457 premiers articles portent 398 étiquettes différentes dans
+`feed_categories` : les rubriques des journaux mêlées aux mots-clés libres de
+leurs rédacteurs, avec des doublons d'écriture (« Sport » et « Sports »,
+« Economie » et « Économie ») et des étiquettes vides de sens (« Madagascar »,
+« Les nouvelles », « À la une »). Les rubriques du catalogue (`sections`) sont
+propres, mais elles ne suffisent pas à tirer des informations utiles :
+
+- elles sont larges : « Société » mêle santé, écoles, météo et religion ;
+  « Économie » mêle électricité, mines, girofle et transport aérien ;
+- elles mêlent sujets et genres : « Éditorial », « Chronique »,
+  « Tir en l'air » disent ce qu'est un texte, pas de quoi il parle ;
+- 47 articles n'ont que le flux général (« général », « Madagascar ») ;
+- la rubrique « Madagascar » des médias étrangers contient des articles sur
+  le Sénégal, le paludisme en Afrique ou un procès à Paris.
+
+**Décision.** Chaque article reçoit trois étiquettes, définies dans
+`config/themes.yml` :
+
+- un **thème** principal et jusqu'à deux secondaires, parmi quinze :
+  politique, justice et corruption, sécurité, économie, énergie et mines,
+  agriculture et pêche, transports, santé, éducation, environnement, social,
+  numérique et médias, international, culture, sport ;
+- un **genre** : actualité, opinion, brève, nécrologie ou publicité ;
+- un **lieu** : Antananarivo, une des 23 régions, « National » ou
+  « Étranger », avec un drapeau `hors_madagascar` pour les articles de médias
+  étrangers qui ne parlent pas du pays.
+
+Le thème se décide aux points : un mot-clé dans le titre vaut 3, dans
+l'extrait 1, et la rubrique du journal 2 quand elle correspond à un thème.
+
+**Écarté : garder les rubriques des journaux en les harmonisant.** Fusionner
+« Sport » et « Sports » règle les doublons, pas la largeur des rubriques ni le
+mélange des genres, ni les articles sans rubrique.
+
+**Écarté pour l'instant : un modèle (classifieur entraîné ou étiquetage à zéro
+exemple).** Il faudrait installer des centaines de mégaoctets dans chaque
+exécution, les décisions ne s'expliqueraient pas, et quinze jours de données
+ne suffisent pas à entraîner quoi que ce soit. Les mots-clés tiennent dans un
+fichier lisible, se corrigent sans programmer, et chaque étiquette s'explique
+par un mot du titre. Sur une relecture de 130 articles tirés au hasard, moins
+d'un sur dix était mal classé ; c'est assez pour compter les
+grands sujets. Le modèle viendra quand la série sera longue, avec cette
+grille comme cible et comme point de comparaison.
+
+**Les étiquettes ne sont pas stockées.** Elles sont recalculées à chaque
+lecture (`read_classified` dans `src/classify.py`), donc à chaque export du
+site. Corriger un mot-clé reclasse alors tout l'historique d'un coup, sans
+réécrire un seul fichier Parquet. Les écrire dans la table aurait figé chaque
+article avec la règle du jour de sa consolidation : la fenêtre de sept jours
+(D-04) ne réécrit pas le passé, et l'historique aurait mélangé plusieurs
+versions de la grille sans que rien ne le signale. C'est D-04 appliquée aux
+étiquettes : elles sont un dérivé, elles se régénèrent.
+
+**Conséquence acceptée.** Un mot-clé ajouté à la légère peut déplacer des
+centaines d'articles d'un coup. `python src/classify.py` affiche la
+répartition complète : la relancer avant et après une modification montre
+immédiatement ce qu'elle change.

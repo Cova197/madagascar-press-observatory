@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Observatoire de la presse malgache</title>
-<meta name="claude:search" content="Interface de consultation des articles collectés par l'observatoire de la presse malgache. On y cherche des articles par mots du titre, et on filtre par rédaction, par jour de publication et par rubrique. Chaque article affiche son titre, son extrait, son heure de parution et un lien vers l'original. Ressemble à un moteur de recherche de presse ou à une revue de presse filtrable.">
+<meta name="claude:search" content="Interface de consultation des articles collectés par l'observatoire de la presse malgache. On y cherche des articles par mots du titre, et on filtre par thème, par genre, par lieu, par rédaction et par jour de publication. Chaque article affiche son titre, son extrait, son heure de parution et un lien vers l'original. Ressemble à un moteur de recherche de presse ou à une revue de presse filtrable.">
 <style>
   :root{
     --encre:#1a1a1a; --gris:#6b6b6b; --gris-pale:#9a9a9a;
@@ -60,7 +60,9 @@
       <input type="search" id="q" placeholder="Chercher dans les titres et les extraits…" autocomplete="off">
       <select id="fo"><option value="">Toutes les rédactions</option></select>
       <select id="fj"><option value="">Tous les jours</option></select>
-      <select id="fr"><option value="">Toutes les rubriques</option></select>
+      <select id="ft"><option value="">Tous les thèmes</option></select>
+      <select id="fg"><option value="">Tous les genres</option></select>
+      <select id="fl"><option value="">Tous les lieux</option></select>
     </div>
     <div class="compte" id="compte"></div>
     <div class="age" id="age"></div>
@@ -80,6 +82,8 @@
   .titre a:hover{text-decoration:underline;text-decoration-color:var(--accent);
     text-underline-offset:3px}
   .extrait{margin:0;color:var(--gris);font-size:14.5px;line-height:1.5}
+  .rub.theme{font-weight:600}
+  .rub.second{background:transparent;border:1px solid var(--accent-pale)}
   .rub{display:inline-block;font-family:ui-sans-serif,system-ui,sans-serif;font-size:10.5px;
     background:var(--accent-pale);color:var(--accent);padding:1.5px 7px;border-radius:3px;
     margin-top:8px;margin-right:5px}
@@ -116,7 +120,8 @@
 (function(){
   var DATA=[], vue=[], montres=0, PAS=40;
   var q=document.getElementById('q'), fo=document.getElementById('fo'),
-      fj=document.getElementById('fj'), fr=document.getElementById('fr'),
+      fj=document.getElementById('fj'), ft=document.getElementById('ft'),
+      fg=document.getElementById('fg'), fl=document.getElementById('fl'),
       liste=document.getElementById('liste'), plus=document.getElementById('plus');
 
   function sansAccent(s){
@@ -182,11 +187,19 @@
 
   function filtrer(){
     var mots=sansAccent(q.value).split(/\s+/).filter(function(m){return m.length>1;});
-    var o=fo.value, j=fj.value, r=fr.value;
+    var o=fo.value, j=fj.value, t=ft.value, g=fg.value, l=fl.value;
     vue=DATA.filter(function(a){
       if(o && a.o!==o) return false;
       if(j && a.d!==j) return false;
-      if(r && a.r.indexOf(r)===-1) return false;
+      // Le filtre de thème retient aussi les thèmes secondaires : un article
+      // sur le budget voté à l'Assemblée sort sous « Économie » comme sous
+      // « Politique ».
+      if(t && a.th.indexOf(t)===-1) return false;
+      if(g && a.g!==g) return false;
+      if(l){
+        if(l==='__regions'){ if(a.l==='Antananarivo'||a.l==='National'||a.l==='Étranger') return false; }
+        else if(a.l!==l) return false;
+      }
       if(mots.length){
         var champ=a._p;
         for(var i=0;i<mots.length;i++) if(champ.indexOf(mots[i])===-1) return false;
@@ -212,11 +225,14 @@
         +'<span>'+jourLisible(a.d)+' · '+a.h+'</span>'
         +(a.n>1?'<span class="pt"></span><span>vu par '+a.n+' flux</span>':'')
         +(a.e?'':'<span class="pt"></span><span>annonce</span>')
+        +(a.g!=='Actualité'?'<span class="pt"></span><span>'+echap(a.g.toLowerCase())+'</span>':'')
+        +(a.l!=='National'?'<span class="pt"></span><span>'+echap(a.l)+'</span>':'')
         +'</div>'
         +'<p class="titre"><a href="'+echap(a.u)+'" target="_blank" rel="noopener noreferrer">'
         +surligne(a.t,mots)+'</a></p>';
       if(a.s) html+='<p class="extrait">'+surligne(a.s,mots)+'</p>';
-      a.r.forEach(function(x){ html+='<span class="rub">'+echap(x)+'</span>'; });
+      a.th.forEach(function(x,i){
+        html+='<span class="rub '+(i?'second':'theme')+'">'+echap(x)+'</span>'; });
       html+='</article>';
     });
     liste.insertAdjacentHTML('beforeend',html);
@@ -226,7 +242,8 @@
 
   fetch('articles.json').then(function(r){return r.json();}).then(function(d){
     DATA=d.articles;
-    DATA.forEach(function(a){ a._p=sansAccent(a.t+' '+a.s+' '+a.r.join(' ')+' '+a.c.join(' ')); });
+    DATA.forEach(function(a){
+      a._p=sansAccent(a.t+' '+a.s+' '+a.r.join(' ')+' '+a.c.join(' ')+' '+a.th.join(' ')+' '+a.l); });
 
     document.getElementById('entete').innerHTML =
       '<b>'+d.meta.articles+' articles</b> · '+d.meta.redactions.length+' rédactions · '
@@ -240,11 +257,34 @@
       fo.insertAdjacentHTML('beforeend','<option>'+echap(o)+'</option>'); });
     d.meta.jours.slice().reverse().forEach(function(j){
       fj.insertAdjacentHTML('beforeend','<option value="'+j+'">'+jourLisible(j)+'</option>'); });
-    var rubs={};
-    DATA.forEach(function(a){ a.r.forEach(function(x){ rubs[x]=(rubs[x]||0)+1; }); });
-    Object.keys(rubs).sort(function(a,b){return rubs[b]-rubs[a];}).forEach(function(x){
-      fr.insertAdjacentHTML('beforeend','<option>'+echap(x)+' ('+rubs[x]+')</option>'); });
-    Array.prototype.forEach.call(fr.options,function(op,i){ if(i) op.value=op.text.replace(/ \(\d+\)$/,''); });
+    // Menus de thème, de genre et de lieu, avec le nombre d'articles de
+    // chacun. Les thèmes suivent l'ordre de config/themes.yml.
+    function compter(cle){
+      var n={};
+      DATA.forEach(function(a){ [].concat(a[cle]).forEach(function(x){ n[x]=(n[x]||0)+1; }); });
+      return n;
+    }
+    function remplir(sel,valeurs,n){
+      valeurs.forEach(function(x){
+        if(!n[x]) return;
+        var op=document.createElement('option');
+        op.value=x; op.textContent=x+' ('+n[x]+')'; sel.appendChild(op);
+      });
+    }
+    var nt=compter('th'), ng=compter('g'), nl=compter('l');
+    remplir(ft,d.meta.themes||Object.keys(nt),nt);
+    remplir(fg,['Actualité','Opinion','Brève','Nécrologie','Publicité'],ng);
+    var regions=Object.keys(nl).filter(function(x){
+      return x!=='Antananarivo'&&x!=='National'&&x!=='Étranger'; })
+      .sort(function(a,b){return nl[b]-nl[a];});
+    var totalRegions=regions.reduce(function(s,x){return s+nl[x];},0);
+    remplir(fl,['Antananarivo','National'],nl);
+    if(totalRegions){
+      var op=document.createElement('option');
+      op.value='__regions'; op.textContent='Toutes les régions ('+totalRegions+')'; fl.appendChild(op);
+    }
+    remplir(fl,regions,nl);
+    remplir(fl,['Étranger'],nl);
 
     filtrer();
   }).catch(function(){
@@ -253,7 +293,7 @@
 
   var minuteur;
   q.addEventListener('input',function(){ clearTimeout(minuteur); minuteur=setTimeout(filtrer,140); });
-  [fo,fj,fr].forEach(function(s){ s.addEventListener('change',filtrer); });
+  [fo,fj,ft,fg,fl].forEach(function(s){ s.addEventListener('change',filtrer); });
   plus.addEventListener('click',function(){
     afficher(sansAccent(q.value).split(/\s+/).filter(function(m){return m.length>1;}));
   });
