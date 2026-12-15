@@ -51,8 +51,8 @@
   td{padding:5px 6px;border-bottom:1px solid var(--trait);vertical-align:middle}
   td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   .barre{height:10px;border-radius:0 4px 4px 0;background:var(--accent);min-width:1px}
-  .piste{width:100%;max-width:220px}
-  .etincelle{display:flex;align-items:flex-end;gap:2px;height:22px}
+  .piste{width:30%;min-width:70px}
+  .etincelle{display:flex;align-items:flex-end;gap:2px;height:22px;min-width:110px}
   .etincelle i{flex:1 1 0;max-width:7px;background:var(--accent);border-radius:2px 2px 0 0;min-height:1px;opacity:.85}
   .etincelle i.zero{background:var(--trait)}
   .etincelle i.dim{background:var(--gris-pale)}
@@ -132,7 +132,7 @@
     var p=d.split('-'); return new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).getUTCDay()===0;
   }
   function pct(x){
-    var v=100*x; return (v>=10||v===0? v.toFixed(0) : v.toFixed(1)).replace('.',',')+' %';
+    var v=100*x; return (v>=10||v===0? v.toFixed(0) : v.toFixed(1)).replace('.',',')+'\u00a0%';
   }
   function voyantFraicheur(extraction){
     var el=document.getElementById('age');

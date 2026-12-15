@@ -95,7 +95,7 @@ def pct(part: float) -> str:
     """Un pourcentage à la française : « 12 % », « 0,8 % »."""
     valeur = 100 * part
     texte = f"{valeur:.0f}" if valeur >= 10 or valeur == 0 else f"{valeur:.1f}"
-    return texte.replace(".", ",") + " %"
+    return texte.replace(".", ",") + "\u00a0%"   # espace insécable : « 11 % » ne se coupe pas
 
 
 def _liste(mots: list[str]) -> str:
