@@ -20,6 +20,10 @@ name: Collecte
 # demi-heure, les files de GitHub sont saturées par les tâches du monde
 # entier.
 #
+# Pas de zéro devant les minutes (« 7 » et non « 07 ») : le 14 décembre, après
+# le passage à huit lignes dont une écrite « 07 », plus aucune collecte
+# planifiée n'est partie. Écrire les nombres sans zéro écarte ce doute.
+#
 # CE QUI PROTÈGE VRAIMENT
 # Rien de tout cela ne garantit la fraîcheur. Le vrai garde-fou est ailleurs :
 # le site affiche l'âge des données et prévient quand elles vieillissent
@@ -30,7 +34,7 @@ on:
   schedule:
     - cron: "13 0 * * *"
     - cron: "41 3 * * *"
-    - cron: "07 6 * * *"
+    - cron: "7 6 * * *"
     - cron: "34 9 * * *"
     - cron: "19 12 * * *"
     - cron: "52 14 * * *"
