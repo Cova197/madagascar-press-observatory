@@ -281,7 +281,7 @@
       +'<th class="num">Rédactions</th></tr></thead><tbody>';
     c.regions.filter(function(r){return r.n>0;}).forEach(function(r){
       h+='<tr><td>'+echap(r.region)+'</td><td class="piste"><div class="barre" style="width:'
-        +(100*r.n/max).toFixed(1)+'%" title="'+echap(r.region)+' : '+r.n+' articles"></div></td>'
+        +(100*r.n/max).toFixed(1)+'%" title="'+echap(r.region)+' : '+r.n+(r.n>1?' articles':' article')+'"></div></td>'
         +'<td class="num">'+r.n+'</td><td class="num">'+r.redactions+'</td></tr>';
     });
     h+='</tbody></table></div>';
