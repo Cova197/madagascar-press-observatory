@@ -1,0 +1,69 @@
+# Questionnaire — Observatoire de la presse malgache
+#
+# La page « Analyses » pose une série de questions à la presse. Les réponses
+# sont recalculées après chaque collecte, à partir des articles (voir
+# src/insights.py et docs/DECISIONS.md, D-16). Ce fichier règle deux de ces
+# questions sans toucher au code :
+#
+#   acteurs     « Qui est au centre de l'actualité ? »
+#               les personnes et institutions dont on compte les mentions
+#   quotidien   « Quels problèmes du quotidien apparaissent dans la presse ? »
+#               les sujets de la vie de tous les jours, avec leurs mots-clés
+#
+# Les mots-clés s'écrivent comme dans config/themes.yml : majuscules et accents
+# ne comptent pas, un mot-clé trouve le mot entier, une étoile finale trouve
+# toutes les fins de mot (« délestage* » trouve « délestages »). Un article
+# compte s'il contient un des mots-clés dans son titre ou dans le début de son
+# extrait (150 caractères) : plus loin, un mot cité en passant compterait à
+# tort (un accident « transporté à l'hôpital » n'est pas un article de santé).
+#
+# Un acteur ou un sujet que personne ne mentionne n'est pas caché : la page
+# le signale, parce qu'un silence est aussi une information.
+
+acteurs:
+  - nom: Michaël Randrianirina
+    mots: [randrianirina]
+  - nom: Andry Rajoelina
+    mots: [rajoelina]
+  - nom: Le Premier ministre
+    mots: [premier ministre, rajaonarivelo]
+  - nom: Marc Ravalomanana
+    mots: [ravalomanana]
+  - nom: Mamy Ravatomanga
+    mots: [ravatomanga]
+  - nom: La Gen Z
+    mots: [gen z, genz, génération z]
+  - nom: L'Assemblée nationale
+    mots: [assemblée nationale, député*, tsimbazaza]
+  - nom: Le Sénat
+    mots: [sénat, sénateur*]
+  - nom: La HCC
+    mots: [hcc, haute cour constitutionnelle]
+  - nom: La Jirama
+    mots: [jirama]
+  - nom: L'armée et la gendarmerie
+    mots: [armée, militaire*, capsat, gendarmerie, gendarme*]
+  - nom: Le FMI et la Banque mondiale
+    mots: [fmi, fonds monétaire international, banque mondiale]
+  - nom: La lutte anticorruption
+    mots: [bianco, pôle anti-corruption, pac]
+  - nom: Les Églises
+    mots: [ffkm, église*, évêque*, pasteur*]
+
+quotidien:
+  - nom: Électricité et eau
+    mots: [délestage*, coupure d'électricité, coupures d'électricité, coupure de courant, coupures de courant, coupure d'eau, coupures d'eau, jirama, électricité, eau potable, pénurie d'eau]
+  - nom: Prix et pouvoir d'achat
+    mots: [prix du, prix des, hausse des prix, flambée, cherté, vie chère, inflation, pouvoir d'achat, carburant*, tarif*]
+  - nom: Insécurité
+    mots: [insécurité, dahalo, bandit*, voleur*, vol de zébus, vol à main armée, attaque à main armée, cambriol*, braqu*, kidnapp*, enlèvement*, agression*, meurtre*, assassin*, tué, tués, tuée, abattu*, vindicte populaire]
+  - nom: Routes et transports
+    mots: [état des routes, routes, route nationale, routière*, nid de poule, nids de poule, embouteillage*, taxi-be, taxi be, transport en commun, transports en commun]
+  - nom: Santé et soins
+    mots: [hôpital, hôpitaux, chu, centre de santé, médicament*, épidémie*, paludisme, rougeole, dengue, malnutrition]
+  - nom: Emploi et salaires
+    mots: [chômage, chômeur*, emploi*, salaire*, salarié*, grève*, licenciement*, syndicat*]
+  - nom: École
+    mots: [école*, enseignant*, élève, élèves, examen*, bacc, baccalauréat, cepe, bepc, frais de scolarité]
+  - nom: Déchets, inondations et sécheresse
+    mots: [ordure*, déchet*, inondation*, inondé*, cyclone*, sécheresse, kere, famine]
