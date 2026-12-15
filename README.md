@@ -4,7 +4,7 @@
 
 
 **What this is.** A self-running observatory of the Malagasy press. It reads
-51 RSS/Atom feeds from 14 outlets four times a day, deduplicates articles
+51 RSS/Atom feeds from 14 outlets on eight scheduled runs a day, deduplicates articles
 across general and section feeds, and stores them as an immutable raw log plus
 a derived Parquet table. Everything runs on GitHub Actions — no server, no
 machine to keep awake. Natural-language processing (topic discovery,
@@ -17,18 +17,21 @@ are in French, matching the language of the press it observes.
 
 Un observatoire de la presse malgache qui fonctionne tout seul.
 
-Quatre fois par jour, il interroge **51 flux RSS et Atom** publiés par
-**14 rédactions** : les quatre grands quotidiens d'Antananarivo
+Huit fois par jour, à peu près toutes les trois heures, il interroge
+**51 flux RSS et Atom** publiés par **14 rédactions** : les quatre grands quotidiens d'Antananarivo
 (L'Express de Madagascar, Midi Madagasikara, Newsmada, Madagascar Tribune),
 neuf médias étrangers qui ont une rubrique Madagascar, et un blog d'analyse.
 Dix-neuf autres flux sont déclarés mais en sommeil — vidéo, podcast, agenda,
-agrégateurs — hors du périmètre de la presse écrite tout en restant
-documentés. Il reconnaît qu'un article vu dans le flux
+agrégateurs, un compte de réseau social et un site — hors du périmètre de la
+presse écrite tout en restant documentés. Il reconnaît qu'un article vu dans le flux
 « politique » et dans le flux général est le même article, le stocke une seule
 fois, et garde la trace de tous les chemins par lesquels il est passé.
 
 Rien ne tourne sur un ordinateur : tout se passe sur GitHub Actions. Le dépôt
-est à la fois le code, la base de données et le journal de bord.
+est à la fois le code, la base de données et le journal de bord. GitHub ne
+garantit pas que chaque créneau planifié parte à l'heure, ni qu'il parte :
+c'est pourquoi il y en a huit, et pourquoi le site affiche l'âge de ses
+données (voir `docs/DECISIONS.md`, D-13).
 
 ## Pourquoi
 
@@ -63,19 +66,28 @@ collecte a été construite d'abord, et solidement, avant toute analyse.
 ## Premiers chiffres
 
 Première collecte, le 12 décembre 2026 : **1 035 observations brutes →
-365 articles distincts**, soit **65 % de doublons retirés**. Ces doublons ne
-sont pas du bruit : ce sont les flux par rubrique, et ils apportent les
-étiquettes de catégorie (voir plus bas).
+979 articles distincts**, soit 56 doublons retirés (5 %). La plupart de ces
+articles sont anciens : certains flux renvoient aussi des entrées vieilles de
+plusieurs années. Seuls les **365 articles publiés dans les sept derniers
+jours** (du 6 au 12 décembre) sont entrés dans la table à ce passage ; les
+614 autres restent dans le brut, en attendant une reconstruction complète
+lancée à la main (`python src/consolidate.py --all`).
 
-Sept jours couverts d'emblée, une soixantaine d'articles par jour, sept
-rédactions représentées. Aucune date estimée : tous les flux actifs datent
+Sur ces sept jours, 421 observations ont donné 365 articles, soit 13 % de
+doublons retirés. Ces doublons ne sont pas du bruit : ce sont les flux par
+rubrique, et ils apportent les étiquettes de catégorie (voir plus bas).
+
+Une cinquantaine d'articles par jour en moyenne, sept rédactions
+représentées. Aucune date estimée : tous les flux actifs datent
 leurs entrées. Extrait médian : 396 caractères — la troncature mord donc bien,
 ce qui confirme que plusieurs flux publient l'article entier.
 
 Et un enseignement du premier contrôle de santé : **les 70 flux répondent,
 mais dix flux suivis n'avaient rien publié depuis plus de 60 jours**, dont un
 depuis dix mois. Répondre et publier sont deux choses différentes ; le rapport
-mesure désormais les deux.
+mesure désormais les deux. Au relevé du 14 décembre, 69 flux sur 70 répondent
+(France 24 renvoie une erreur 403) et sept flux suivis n'ont rien publié
+depuis plus de 60 jours : voir `docs/sources_health.md`.
 
 ## Comment c'est construit
 
@@ -83,7 +95,7 @@ mesure désormais les deux.
      14 rédactions, 51 flux RSS/Atom actifs
                   │
                   ▼
-     src/collect.py          4 passages par jour
+     src/collect.py          8 créneaux par jour
      — un appel à la fois par domaine
      — ETag / If-Modified-Since : rien n'est retéléchargé
                   │
@@ -134,7 +146,7 @@ mais c'est un garde-fou, pas une catastrophe évitée de justesse. Voir
 `docs/DECISIONS.md`, D-02.
 
 **2. Les flux par rubrique ne sont pas une redondance : ils sont les
-étiquettes.** Suivre à la fois le flux général et les onze rubriques de Midi
+étiquettes.** Suivre à la fois le flux général et les dix rubriques de Midi
 Madagasikara semble produire du doublon. En réalité, la fusion garde l'union
 des rubriques rencontrées, donc chaque article porte la catégorie que le
 journal lui a donnée lui-même. C'est un jeu d'entraînement annoté, gratuit,
@@ -172,11 +184,12 @@ faire cesser.
 Recherche dans les titres et les extraits, filtres par rédaction, par jour et
 par rubrique, et un lien vers chaque article original.
 
-Elle se met à jour toute seule après chaque collecte. Son fichier de données
+Elle se met à jour toute seule après chaque collecte, et prévient quand ses
+données ont plus de 12 heures. Son fichier de données
 (`site/articles.json`) **n'est pas dans le dépôt** : il est reconstruit à
 chaque déploiement par `src/export_site.py`, sur une fenêtre de 60 jours. Le
-versionner ajouterait des centaines de kilo-octets à l'historique quatre fois
-par jour, pour des données qui vivent déjà dans `data/articles/` — la décision
+versionner ajouterait des centaines de kilo-octets à l'historique à chaque
+collecte, pour des données qui vivent déjà dans `data/articles/` — la décision
 D-04 appliquée un cran plus loin : le site est un dérivé d'un dérivé, il se
 régénère et ne s'archive pas.
 
@@ -194,7 +207,7 @@ python src/collect.py midi-politique lexpress-general   # un ou deux flux
 python src/consolidate.py          # brut → table, 7 derniers jours
 python src/consolidate.py --all    # reconstruction complète
 python src/export_site.py          # construit site/articles.json pour la page
-python -m pytest tests/ -v         # 31 tests, aucun accès réseau
+python -m pytest tests/ -v         # 33 tests, aucun accès réseau
 ```
 
 Lire la table avec DuckDB, sans rien installer d'autre :
@@ -219,7 +232,7 @@ src/consolidate.py        brut → table
 src/check_sources.py      rapport de santé
 src/export_site.py        données de la page de consultation
 site/index.html           la page de consultation (son JSON est régénéré)
-tests/                    31 tests, sur des flux d'exemple
+tests/                    33 tests, sur des flux d'exemple
 docs/DECISIONS.md         chaque choix de méthode, daté et motivé
 docs/sources_health.md    rapport de santé, réécrit chaque semaine
 data/raw/                 observations brutes, immuables
