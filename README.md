@@ -4,6 +4,8 @@
 
 **Lire les analyses : https://cova197.github.io/madagascar-press-observatory/analyses.html**
 
+[![Page d'analyses : sujets repris par plusieurs rédactions, baromètre des thèmes](docs/img/analyses.jpg)](https://cova197.github.io/madagascar-press-observatory/analyses.html)
+
 
 **What this is.** A self-running observatory of the Malagasy press. It reads
 51 RSS/Atom feeds from 14 outlets on eight scheduled runs a day, deduplicates articles
