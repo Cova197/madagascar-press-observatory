@@ -4,16 +4,22 @@
 site/articles.json, ce fichier n'est pas versionné : il se reconstruit à
 chaque déploiement du site, donc après chaque collecte (D-04, D-15).
 
-CINQ ANALYSES
+LE QUESTIONNAIRE
 
-  en bref        quelques phrases écrites à partir des chiffres ci-dessous
+La page affiche neuf questions posées à la presse (questionnaire), chacune
+avec sa réponse chiffrée, quelques articles pour vérifier, et des pistes
+« pour réfléchir » qui sont des questions, jamais des conclusions (D-16).
+Les réponses s'appuient sur des calculs intermédiaires, gardés dans le JSON :
+
   sujets         les sujets repris par plusieurs rédactions cette semaine
   baromètre      la part de chaque thème cette semaine, et son évolution
                  par rapport à la semaine précédente
-  couverture     ce que chaque rédaction traite plus que les autres, ce
-                 qu'elle ne traite pas, et les régions dont personne ne parle
-  rythme         combien chaque rédaction publie par jour, et depuis quand
-                 elle n'a plus rien publié
+  couverture     ce que chaque rédaction traite plus que les autres, et les
+                 régions dont personne ne parle
+  rythme         combien chaque rédaction publie par jour
+
+Les acteurs suivis et les problèmes du quotidien viennent de
+config/questions.yml.
 
 DIRE CE QUE LES DONNÉES PERMETTENT, ET PAS PLUS
 
@@ -702,8 +708,8 @@ def q_acteurs(presse, s: dict, liste) -> dict:
     ]
     absents = [l["label"] for l in lignes if not l["n"]]
     reflexion = [
-        f"Dans les articles qui citent {_nom(tete[0]['label'])}, qui a la parole : "
-        "l'intéressé lui-même, ses soutiens, ses adversaires, ou les institutions ?",
+        f"Dans les articles qui citent {_nom(tete[0]['label'])}, qui a la parole, "
+        "et qui n'est jamais interrogé ?",
     ]
     if absents:
         reponse.append("Aucun article ne cite " + _liste([_nom(a) for a in absents]) + ".")

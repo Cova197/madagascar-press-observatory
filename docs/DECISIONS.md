@@ -501,3 +501,42 @@ Les premiers jours d'une rédaction peuvent aussi être incomplets, la première
 collecte n'ayant vu que ce que les flux contenaient encore (Newsmada en
 décembre 2026) : son rythme et son profil s'en ressentent jusqu'à ce que la
 série s'allonge.
+
+## D-16 — Un questionnaire plutôt qu'un tableau de bord (15 décembre 2026)
+
+**Décision.** La page d'analyses devient un questionnaire : neuf questions
+posées à la presse, auxquelles les articles répondent. Chaque réponse donne
+ses chiffres et quelques articles pour vérifier, puis des pistes « pour
+réfléchir », écrites comme des questions.
+
+**Pourquoi.** La première version (D-15) alignait des tableaux : baromètre,
+carte de chaleur, rythme de publication. Les chiffres étaient justes, mais il
+fallait savoir quoi y chercher. Une question dit d'emblée ce qu'on cherche ;
+la réponse donne le fait ; la piste de réflexion indique où chercher le
+pourquoi, sans prétendre le connaître. Les données ne disent pas pourquoi
+Midi Madagasikara traite dix fois plus la justice que L'Express : elles
+permettent de poser la question.
+
+**Ce qui est compté.**
+
+- Les thèmes, les sujets repris, les régions, les profils de rédaction et
+  l'évolution reprennent les calculs et les garde-fous de D-15.
+- Les acteurs (question 3) et les problèmes du quotidien (question 4) sont
+  comptés par mots-clés, dans `config/questions.yml`. Un article compte s'il
+  contient un mot-clé dans son titre ou dans les 150 premiers caractères de
+  son extrait : plus loin, un mot cité en passant fausse le compte (un
+  accident « transporté à l'hôpital » n'est pas un article de santé).
+- Un acteur ou un sujet que personne ne cite est nommé : un silence est
+  aussi une information.
+- Le regard des médias étrangers n'est comparé à la presse malgache qu'à
+  partir de cinq articles ; les textes d'opinion, à partir de cinq textes.
+- Une piste de réflexion n'est écrite que si le fait qu'elle reprend est
+  vrai (par exemple, la question sur l'image du pays à l'étranger n'apparaît
+  que si un thème y pèse au moins une fois et demie plus que dans la presse
+  malgache).
+
+**Conséquences acceptées.** La liste des acteurs est un choix : elle reflète
+ce qu'on pense important de suivre, et un acteur absent de la liste n'est
+jamais compté. Elle se modifie sans code. Les mots-clés ratent des articles
+et en comptent quelques-uns à tort ; les articles cités sous chaque réponse
+permettent de le voir.
